@@ -1,0 +1,20 @@
+step,stage,n,source,note
+1,ChEMBL 37 배포 파일 전체,2897819,experiment/07_filter/07_filter_counts.json:total,
+1,1단계 물리화학 필터 통과 (중복 제거),1423957,experiment/07_filter/07_filter_counts.json:unique,통과율 49.1%
+2,2단계 ML 점수 산출,1423956,experiment/08_ml_screen/08_screen_stats.json:library_scored,필터 통과 1423957개 중 CHEMBL4908809 1개가 scripts/08_ml_screen.py standardize_mol 의 FragmentParent 에서 KekulizeException 으로 제외됐다. 양쪽성 이온 2개를 가진 구조이고 Cleanup 이 한쪽을 중성화한 뒤 kekulize 가 불가능해진다. 결정론적이라 같은 입력이면 항상 같은 1개가 빠진다
+2,2단계 ML 점수 상위 20000,20000,experiment/08_ml_screen/08_screen_stats.json:top_n_saved,경계 점수 0.6348
+2,상위 20000 안의 알려진 CDK2 분자 (후보에서 제외),911,experiment/08_ml_screen/08_screen_stats.json:known_in_top_n,신규 후보가 아니라서 제외. 순위는 08_known_ranks.csv 에 남겼다
+3,3단계 다양성 선별 입력 (점수 상위 10000),10000,experiment/09_diversity/09_selection_stats.json:pool,
+3,3단계 다양성 선별 통과 (sphere exclusion Tanimoto 0.6),1000,experiment/09_diversity/09_selection_stats.json:selected,09_selected_for_docking.csv 의 데이터 행 수와 같다. 유사체로 제외 2556개(:excluded_as_analogue). 서로 다른 Murcko 골격 775개(:n_murcko_scaffold)
+3,리간드 3D 구조 생성 성공,996,experiment/10_ligands/10_ligand_prep_stats.json:prepared,입력 1000개(:input). 실패 4개 — mmff_no_forcefield 3 / embed_fail 1 (:status)
+4,4단계 GNINA 도킹 점수 산출 성공,995,experiment/11_docking/11_docking_results.csv,996행 중 vina_top 이 있는 행. 도킹 실패 1개
+4,4단계 도킹 상위 100 (Vina·CNNaffinity 순위 평균),100,experiment/11_docking/11_top_for_admet.csv,데이터 행 100개
+5,5단계 ADMET 하드 필터 통과 = 최종 후보,30,experiment/13_admet/13_admet_stats.json:n_final,통과한 전부이며 상위 30개를 고른 것이 아니다 (:n_passed 와 같은 값). 탈락 내역 hERG 15 / AMES 5 / DILI 58 (:hard_filters) — 중복 위반 1회 집계로 탈락 합계는 70(:n_failed). 문턱 민감도 80/90/95 → 2/30/56 (:sensitivity_n_passed)
+6,6단계 REINVENT prior sampling 생성,10000,experiment/15_reinvent/15_stats.json:sampling.n_requested,seed 20261117 / temperature 1.00. 최대 길이에서 잘린 것 0개
+6,RDKit 유효,9852,experiment/15_reinvent/15_stats.json:validity.n_valid,98.52%. 결과를 보기 전에 정한 기준 >= 85% 를 통과했다 (:validity.threshold)
+6,생성 내부 고유,9851,experiment/15_reinvent/15_stats.json:dedup.n_unique_within_generated,99.99%
+6,신규 (기존 집합과 정확 일치 없음),9609,experiment/15_reinvent/15_stats.json:dedup.n_novel,142만 라이브러리와 정확 일치 242개 제거(:dedup.match_library). 도킹 996개·CDK2 활성 데이터와는 일치 0
+6,1단계와 같은 기준 물리화학 필터 통과,5581,experiment/15_reinvent/filter/07_filter_counts.json:passed,기준을 바꾸지 않고 재사용했다
+6,2단계와 같은 모델 ML 점수 상위 50,50,experiment/15_reinvent/ml/08_screen_stats.json:top_n_saved,경계 점수 0.595. 점수 중앙값 0.342 로 3단계 선별 1000개(0.806)보다 낮다
+6,생성 분자 리간드 3D 구조 생성 성공,50,experiment/15_reinvent/ligands_3d/10_ligand_prep_stats.json:prepared,입력 50개. 실패 0개
+6,생성 분자 도킹,PENDING,scripts/17_dock_generated.ipynb,Colab 미실행. 이 행이 PENDING 인 동안 보고서는 6단계 도킹 비교를 쓰지 않는다

@@ -1,5 +1,70 @@
 # 데이터 준비
 
+## 타겟·구조 한 줄 요약
+
+> HR+/HER2− 전이성 유방암 · **CDK4/6 억제제 획득 내성** › **CDK2** (cyclin E1–CDK2
+> 복합체의 촉매 소단위, G1/S 전이) › **저해** › Open Targets ENSG00000123374 ·
+> UniProt P24941 · JCI 리뷰 doi:10.1172/JCI207631 › **PDB 3RPR** (wild type)
+
+## 근거 URL
+
+AI 답변은 출처가 아니라 검색 단서다. 아래는 직접 열어 확인할 수 있는 1차 출처이고,
+응답 원자료는 `experiment/00_target_evidence/` 에 그대로 저장했다 (수집 2026-11-23).
+
+| 근거 종류 | URL | 2026-11-23 확인 |
+|---|---|---|
+| 타겟–질환 연관 (Open Targets) | https://platform.opentargets.org/target/ENSG00000123374 | HTTP 200 |
+| 연관 근거 상세 (Open Targets) | https://platform.opentargets.org/evidence/ENSG00000123374/MONDO_0007254 | HTTP 200 |
+| 단백질 기능·서열 (UniProt) | https://rest.uniprot.org/uniprotkb/P24941.json | HTTP 200 |
+| 단백질 구조 (RCSB PDB) | https://www.rcsb.org/structure/3RPR | HTTP 200 |
+| 활성 데이터 타겟 (ChEMBL) | https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL301/ | HTTP 200 |
+| 질환 맥락 리뷰 (JCI) | https://doi.org/10.1172/JCI207631 | **자동 조회 503** — 브라우저로 열어 확인 |
+| 임상시험 (tegtociclib) | https://clinicaltrials.gov/study/NCT04553133 | **자동 조회 실패**(로컬 TLS 인증서 폐기 목록 오프라인) — 브라우저로 열어 확인 |
+
+마지막 두 건은 **이 컴퓨터에서 자동 조회가 막힌 것이고 URL 이 틀렸다는 뜻이 아니다.**
+확인하지 못한 것을 확인한 것처럼 적지 않기 위해 상태를 그대로 남긴다.
+
+### 세 출처가 같은 단백질을 가리키는지 대조했다
+
+| 항목 | Open Targets | UniProt | PDB 3RPR |
+|---|---|---|---|
+| 식별자 | ENSG00000123374 | P24941 (swissprot) | `DBREF ... UNP P24941` |
+| 종 | — | Homo sapiens 9606 | `SOURCE HOMO SAPIENS` 9606 |
+| 유전자 | CDK2 | CDK2 | `GENE: CDK2` |
+| 서열 길이 | — | 298 | `DBREF ... 1 298` |
+
+Open Targets 의 `proteinIds` 에 `P24941 (uniprot_swissprot)` 가 있어 세 출처가 일치한다.
+UniProt 은 CDK2 를 "세포주기 조절에 관여하는 세린/트레오닌 인산화효소"로 기술한다
+(ATP 결합 포켓이 있는 효소 → 저분자 ATP 경쟁 저해와 도킹의 대상이 된다).
+
+## 후보 타겟 비교 — 왜 CDK2 인가
+
+Open Targets 에서 유방암(MONDO_0007254)에 대한 연관 점수를 같은 방식으로 뽑았다.
+**결과는 기대와 달랐고 그대로 적는다.**
+
+| 타겟 | 역할 | Open Targets 연관 점수 | 채택 여부 |
+|---|---|---|---|
+| CDK6 | 세포주기 G1 키나아제 | **0.7441** | 제외 — 이미 승인 약물이 있고, 이 프로젝트의 전제가 그 약물의 내성이다 |
+| CDK4 | 세포주기 G1 키나아제 | **0.7325** | 제외 — 같은 이유 |
+| CCNE1 | cyclin E1, CDK2 의 조절 소단위 | **0.5125** | 제외 — 사이클린은 ATP 포켓이 없어 저분자 ATP 경쟁 저해·도킹 대상이 아니다 |
+| **CDK2** | cyclin E1–CDK2 촉매 소단위 | **0.1426** | **채택** |
+| CDK1 | 세포주기 M기 키나아제 | 0.1421 | 제외 — 정상 세포 분열에 필수라 선택성 확보가 어렵다 |
+
+**CDK2 의 집계 점수(0.1426)는 CDK4/6 보다 5배 낮다.** CDK2 전체 연관 질환 668개
+중에서도 유방암은 7위이고 상위는 신경퇴행성 질환이다
+(`opentargets_CDK2_associated_diseases.json`).
+
+이 수치를 숨기지 않고 해석을 적는다. Open Targets 점수는 **유방암 전체**에 대한
+문헌·유전학 증거의 집계다. 이 프로젝트의 질문은 거기서 좁혀진
+**"CDK4/6 억제제에 내성을 획득한 HR+/HER2−"** 하위유형이며, 그 맥락에서
+cyclin E1–CDK2 축이 내성 기전으로 수렴한다는 것이 아래 리뷰의 요지다.
+**집계 점수가 낮은 것은 CDK2 가 틀린 표적이라는 뜻이 아니라, 승인 약물이 없고
+증거가 최근에 쌓이는 단계라는 뜻으로 읽는다.** CCNE1 이 0.5125 로 비교적 높은 것이
+이 축의 질환 연관성을 뒷받침한다.
+
+**한계**: Open Targets 점수는 하위유형별 내성 맥락을 반영하지 않는다. 이 선정의
+직접 근거는 점수가 아니라 아래 리뷰이고, Open Targets 는 교차 확인용으로 썼다.
+
 ## 타겟
 CDK2 (CHEMBL301, Homo sapiens, SINGLE PROTEIN)
 
@@ -97,6 +162,31 @@ IC50 단독으로는 데이터가 부족하여 통합. 세 지표는 측정 방�
 **선정: 3RPR** (1.75 Å, 리간드 25Z, chain A 단독)
 - 관측 잔기 282 / SEQRES 306, 물 분자 217개
 - 결손 구간: 37-44, 155-162
+
+### 3RPR 은 wild type 사람 CDK2 다 — 변이가 없다
+
+변이 구조를 쓰면 쓴 근거가 따로 필요하다. 이 프로젝트는 wild type 을 썼고,
+RCSB 원본 `3RPR.pdb` 의 헤더 레코드로 직접 확인했다.
+
+| 레코드 | 내용 | 뜻 |
+|---|---|---|
+| `DBREF` | `UNP P24941 CDK2_HUMAN 1 298` | UniProt P24941(사람 CDK2) 1–298 전체와 대응한다 |
+| `SOURCE` | `ORGANISM_SCIENTIFIC: HOMO SAPIENS`, `TAXID: 9606`, `GENE: CDK2` | 사람 CDK2 다 |
+| `SEQADV` | 8개 전부 `EXPRESSION TAG` (잔기 −7 ~ 0) | **`ENGINEERED MUTATION` 항목이 하나도 없다** |
+| 파일 전체 | `mutation` 문자열 0회 | 점 변이가 기재되지 않았다 |
+
+`SEQADV` 는 UniProt 서열과 다른 자리를 기재하는 레코드다. 변이가 있으면 여기에
+`ENGINEERED MUTATION` 으로 적힌다. 3RPR 의 8개는 전부 발현 태그이고,
+대장균 발현 벡터 pGEX6P-1 의 GST 절단 흔적(잔기 −7 ~ 0)이다.
+**CDK2 서열 자체(1–298)에는 치환이 없다.**
+
+태그 8잔기는 N 말단 밖(−7 ~ 0)에 있고 포켓 잔기는 Ile10 ~ Asp145 이므로
+도킹 박스와 겹치지 않는다. SEQRES 306 = CDK2 298 + 태그 8 로 수가 맞는다.
+
+**이 구조로 답할 수 없는 것**: 변이 특이적 작용은 판정할 수 없다. CDK2 변이체에
+대한 선택성이나 내성 기전을 묻는다면 그 변이 구조를 따로 구해야 한다.
+이 프로젝트의 질문은 CDK4/6 억제제 내성 환경에서 **wild type CDK2** 를 저해하는
+후보의 우선순위이므로 wild type 이 맞는 선택이다.
 
 **탈락 사유**
 | PDB | 해상도 | 탈락 사유 |

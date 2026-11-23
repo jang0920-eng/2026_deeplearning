@@ -29,6 +29,8 @@ chembl_*.sdf
 experiment/**/*.pdb
 !experiment/**/receptor.pdb
 !experiment/**/ligand_*_crystal.pdb
+# 타겟 근거 원본은 wild type 확인의 증거라 추적한다 (250 KB)
+!experiment/00_target_evidence/*.pdb
 
 # OS
 .DS_Store

@@ -1,0 +1,26 @@
+TITLE     CDK2 IN COMPLEX WITH INHIBITOR RC-2-49                                
+COMPND    MOL_ID: 1;                                                            
+COMPND   2 MOLECULE: CYCLIN-DEPENDENT KINASE 2;                                 
+COMPND   3 CHAIN: A;                                                            
+COMPND   4 SYNONYM: CDK2, CELL DIVISION PROTEIN KINASE 2, P33 PROTEIN KINASE;   
+COMPND   5 EC: 2.7.11.22;                                                       
+COMPND   6 ENGINEERED: YES                                                      
+SOURCE    MOL_ID: 1;                                                            
+SOURCE   2 ORGANISM_SCIENTIFIC: HOMO SAPIENS;                                   
+SOURCE   3 ORGANISM_COMMON: HUMAN;                                              
+SOURCE   4 ORGANISM_TAXID: 9606;                                                
+SOURCE   5 GENE: CDK2;                                                          
+SOURCE   6 EXPRESSION_SYSTEM: ESCHERICHIA COLI;                                 
+SOURCE   7 EXPRESSION_SYSTEM_TAXID: 562;                                        
+SOURCE   8 EXPRESSION_SYSTEM_STRAIN: TUNER(DE3);                                
+SOURCE   9 EXPRESSION_SYSTEM_VECTOR_TYPE: PLASMID;                              
+SOURCE  10 EXPRESSION_SYSTEM_PLASMID: PGEX6P-1                                  
+DBREF  3RPR A    1   298  UNP    P24941   CDK2_HUMAN       1    298             
+SEQADV 3RPR GLY A   -7  UNP  P24941              EXPRESSION TAG                 
+SEQADV 3RPR PRO A   -6  UNP  P24941              EXPRESSION TAG                 
+SEQADV 3RPR LEU A   -5  UNP  P24941              EXPRESSION TAG                 
+SEQADV 3RPR GLY A   -4  UNP  P24941              EXPRESSION TAG                 
+SEQADV 3RPR SER A   -3  UNP  P24941              EXPRESSION TAG                 
+SEQADV 3RPR PRO A   -2  UNP  P24941              EXPRESSION TAG                 
+SEQADV 3RPR GLU A   -1  UNP  P24941              EXPRESSION TAG                 
+SEQADV 3RPR PHE A    0  UNP  P24941              EXPRESSION TAG                 

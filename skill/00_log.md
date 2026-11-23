@@ -508,3 +508,181 @@ Tanimoto. 생성 깔때기는 **그림으로 만들지 않았다.** 표로 이�
 - 생성 분자 50개 도킹 (`17_dock_generated.ipynb`, Colab) — 사용자 실행 대기
 - 그 결과가 나오면 `16_figures_reinvent.py` 로 6단계 도킹 비교를 마무리한다
 - 보고서 작성 (`05_report_prompt.md` 로 Solar Pro4)
+
+---
+
+## 11/23 — 과제 제출 규격(W13) 대조, 스킬 형식 정비
+
+교수님이 올린 `W13_기말프로젝트_실습_개선판2.pdf`(29쪽)와 `W12.pdf`, 실습 ZIP
+(`W13_학생실습_보고서예시포함`)을 읽고 현재 저장소와 대조했다. **계산을 다시 할 일은 없다.**
+빠진 것은 형식 세 가지였고 전부 추가로 해결했다.
+
+배점은 W13 29쪽에 명시돼 있다 — 모델 활용 다양성 30 / 보고서 가독성 30 /
+스킬 재현성 20 / 추가 점수 20. W12 4쪽의 4분류와 같고, 추가 점수는
+"타겟 단백질(질환) 탐색 다양성"으로 적혀 있다.
+
+### 추가한 것
+
+- **`experiment/00_counts.csv`** — 단계별 후보 수 집계본. 실습 ZIP 의 `counts.csv`
+  자리에 해당한다. `stage,n,source,note` 로 두고 **`source` 열에 원본 파일 경로를
+  적었다.** 집계본이 근거가 되면 안 되므로 원본을 가리키게 했다.
+  6단계 생성 분자 도킹은 `n = PENDING` 으로 적었다 (Colab 미실행)
+- **`skill/screening-report/SKILL.md`** — `name`/`description` 표지 + 검산 규칙 +
+  중단 조건. 기존 `00_log.md`~`06_reinvent.md` 는 자료 문서로 그대로 두고,
+  그것을 읽는 지침을 위에 얹는 구조다. 문체·분량은 `05_report_prompt.md` 로 넘긴다
+- **`opencode.json`** — `skills.paths: ["./skill"]`. W13 26쪽 기본 환경 설정이다.
+  보고서는 OpenCode + Solar Pro 4 로 생성한다
+
+### 검산하다 1개 불일치를 찾았다
+
+1단계 필터 통과가 **1,423,957개**인데 2단계 ML 점수 산출은 **1,423,956개**다.
+
+추정하지 않고 끝까지 확인했다. 바탕화면 `07_filtered_unique.csv.gz` 의 데이터 행을
+직접 세어 1,423,957 이 맞음을 확인하고, 라이브러리 ID 집합에서 `08_library_scores.csv`
+의 ID 집합을 빼서 **빠진 1개를 특정했다 — `CHEMBL4908809`** 이다.
+
+`[O-]c1c(-c2ccccc2)sc2[n+]1ccc1sc(-c3ccccc3)c([O-])[n+]12` — 양쪽성 이온 중심이
+2개인 mesoionic 구조다. 그 분자로 `standardize_mol` 을 단계별로 재현했다.
+
+| 단계 | 결과 |
+|---|---|
+| `MolFromSmiles` | 통과 |
+| `rdMolStandardize.Cleanup` | 통과. 한쪽 음전하가 중성화돼 `O=c1...c([O-])[n+]12` 가 된다 |
+| `rdMolStandardize.FragmentParent` | **`KekulizeException: Can't kekulize mol. Unkekulized atoms: 25`** |
+
+Cleanup 이 두 양쪽성 이온 중 한쪽만 중성화해 kekulize 가 불가능한 중간 구조를 만들고,
+다음 호출에서 예외가 난다. `standardize_mol` 의 `except` 가 `None` 을 반환하고
+호출부가 그 행을 버린다. **RDKit 표준화 경로의 결정론적 동작이라 같은 입력이면
+항상 같은 1개가 빠진다.** 재현 시험에서 수가 흔들릴 여지는 없다.
+
+처음에는 "스크립트가 실패 행을 버리는 구조이므로 1개가 거기서 빠졌다"고만 적었는데,
+그것은 기계적 추론이고 그 1개가 무엇인지는 확인하지 않은 상태였다. 사용자가 이 점을
+물어 특정과 재현까지 했다. **추정으로 결론 내리지 않는다는 원칙이 적용돼야 할 자리였다.**
+
+`03_screening.md` 깔때기 표가 2단계 입력을 1,423,957 로 적고 있어 고쳤다.
+같은 표의 4·5단계도 "약 100 → 15~30", "(예정)" 으로 낡아 있어 실제 수
+(996 → 995 → 100 → 30)로 갱신했다. 새 `SKILL.md` 의 검산 규칙이라면 이 표로
+보고서를 쓰는 순간 중단됐을 불일치다.
+
+### 다음
+
+- 생성 분자 50개 도킹 (`17_dock_generated.ipynb`, Colab) — 사용자 실행 대기
+- 그 결과가 나오면 `16_figures_reinvent.py` 로 6단계 도킹 비교를 마무리하고
+  `00_counts.csv` 의 PENDING 행을 채운다
+- OpenCode 에서 `/skills` 로 `screening-report` 인식 확인 → Solar Pro 4 로 보고서 생성
+
+### 구조가 wild type 인지 확인했다 (W13 7쪽)
+
+W13 7쪽이 wild type/mutant 구분을 요구한다. **`01_data.md`·`02_docking.md` 에
+3RPR 이 wild type 이라는 문장이 없었다.** 결과가 아니라 근거 기록의 공백이다.
+
+RCSB 원본 `3RPR.pdb` 를 받아 헤더 레코드로 확인했다.
+
+- `DBREF`: `UNP P24941 CDK2_HUMAN 1 298` — 사람 CDK2 전체 서열과 대응
+- `SOURCE`: `HOMO SAPIENS`, taxid 9606, `GENE: CDK2`
+- `SEQADV` 8개가 **전부 `EXPRESSION TAG`** (잔기 −7 ~ 0, pGEX6P-1 GST 절단 흔적).
+  `ENGINEERED MUTATION` 항목이 **0개**다. 파일 전체에 `mutation` 문자열이 0회
+- 교차 검증: SEQRES 306 = CDK2 298 + 태그 8 로 수가 맞는다
+- 태그 8잔기는 N 말단 밖이고 포켓 잔기는 Ile10 ~ Asp145 라 도킹 박스와 겹치지 않는다
+
+**3RPR 은 변이 없는 wild type 사람 CDK2 다.** 변이 구조를 쓴 게 아니므로 별도
+정당화가 필요하지 않다. 근거를 `01_data.md` 단백질 구조 선정 절에 표로 적고,
+"변이 특이적 작용은 판정할 수 없다"는 한계를 함께 적었다.
+
+증거 파일을 저장소에 남겼다 — `experiment/03_redocking/3RPR_rcsb_original.pdb`
+(RCSB 원본)와 `3RPR_wildtype_evidence.txt` (TITLE·COMPND·SOURCE·DBREF·SEQADV 발췌).
+기존 `receptor.pdb` 는 OpenBabel 이 헤더를 지워서 변이 확인에 쓸 수 없었다.
+(같은 날 뒤에 두 파일을 `experiment/00_target_evidence/` 로 옮겼다.)
+
+### 검산 통과, 그리고 `source` 를 기계가 읽는 원본으로 바꿨다
+
+OpenCode + Solar Pro 4 로 `/skills` 인식과 §1 검산을 확인했다. 7개 항목과
+최종 후보 첫 3개 `dock_id`(C0132 · C0714 · C0564)가 `chembl_id` 까지 일치했다.
+
+다만 Solar 가 **3단계에만 `✅ (집계본 기준)` 이라고 유보를 달았다.** 다른 단계는
+JSON 으로 셌는데 3단계는 markdown 산문만 가리키고 있었기 때문이다.
+확인해 보니 `09_selection_stats.json` (`pool` 10000, `selected` 1000)과
+행 수 1,000인 `09_selected_for_docking.csv` 가 이미 있었다.
+**원본이 없던 게 아니라 내가 `source` 를 잘못 가리킨 것이다.**
+
+같은 문제가 있던 행을 전부 고쳐 `00_counts.csv` 의 `source` 를 기계가 읽는
+JSON·CSV 로 바꿨다 (`10_ligand_prep_stats.json:prepared`,
+`13_admet_stats.json:n_final`, `15_stats.json:dedup.n_novel` 등 점 표기 지원).
+markdown 을 가리키는 행은 이제 하나도 없다.
+
+### `scripts/00_verify_counts.py` 를 추가했다
+
+사람이나 AI 가 눈으로 대조하는 대신 기계가 확인하게 했다. `source` 표기를 해석해
+JSON 키는 값을, CSV 는 데이터 행 수를 비교한다. 도킹만 예외로 996행 중
+`vina_top` 이 있는 행을 센다. `n = PENDING` 행은 비교하지 않고 따로 보고한다.
+
+**18개 항목 전부 일치, 종료 코드 0.** `SKILL.md` §1 이 이 스크립트를 먼저 돌리게 했다.
+
+출력 인코딩에서 한 번 걸렸다. 콘솔(코드페이지 65001)에서는 UTF-8 로 제대로 나오는데
+**파일로 리다이렉트하면 Python 이 locale 인코딩(cp949)으로 쓴다.** 채점자가 결과를
+파일로 남길 수 있으므로 `sys.stdout.reconfigure(encoding="utf-8")` 로 고정했다.
+CLAUDE.md 에 적어 둔 Windows cp949 문제가 여기서 다시 나왔다.
+
+### W13 근거 요구사항 감사 — 공백 3개를 찾아 메꿨다
+
+사용자가 "W13 주의사항·권장사항 특히 근거 쪽을 다 지켰는지" 물어 29쪽을 항목별로
+대조했다. **내용은 충실했지만 W13 이 요구한 형식 3가지가 빠져 있었다.**
+
+1. **근거 URL 이 0개였다** (6쪽·29쪽). DOI·NCT·CHEMBL·PDB ID 는 적혀 있었지만
+   "직접 열어 실제 근거인지 본다"는 요구를 충족하는 URL 이 없었다
+   (`06_reinvent.md` 의 Zenodo 1개 제외)
+2. **Open Targets 를 쓰지 않았다** (6쪽). 문헌만 근거로 썼다
+3. **후보 단백질 2개 비교가 없었다** (6쪽). CDK2 하나만 적혀 있었다
+
+### Open Targets 결과가 기대와 달랐다 — 그대로 적었다
+
+유방암(MONDO_0007254)에 대한 연관 점수를 후보 5개에 같은 방식으로 뽑았다.
+
+| 타겟 | 점수 |
+|---|---|
+| CDK6 | 0.7441 |
+| CDK4 | 0.7325 |
+| CCNE1 | 0.5125 |
+| **CDK2 (채택)** | **0.1426** |
+| CDK1 | 0.1421 |
+
+**채택한 타겟의 집계 점수가 제외한 타겟들보다 5배 낮다.** CDK2 의 연관 질환 668개
+중 유방암은 7위이고 상위는 신경퇴행성 질환이다.
+
+숨기지 않고 표로 싣고 해석을 적었다. Open Targets 점수는 **유방암 전체**에 대한
+집계이고, 이 프로젝트의 질문은 **CDK4/6 억제제 내성 HR+/HER2−** 하위유형이다.
+낮은 점수는 "틀린 표적"이 아니라 "승인 약물이 없고 증거가 최근에 쌓이는 단계"로
+읽는다. CCNE1 이 0.5125 인 것이 cyclin E1–CDK2 축을 뒷받침한다.
+**선정의 직접 근거는 점수가 아니라 JCI 리뷰이고 Open Targets 는 교차 확인용**이라고
+한계까지 적었다. 제외 사유도 각각 적었다 — CDK4/6 은 이 프로젝트의 전제가 그
+약물의 내성이고, CCNE1 은 사이클린이라 ATP 포켓이 없어 도킹 대상이 아니다.
+
+### 세 출처 교차 대조가 맞았다
+
+| 항목 | Open Targets | UniProt | PDB 3RPR |
+|---|---|---|---|
+| 식별자 | ENSG00000123374 | P24941 | `DBREF UNP P24941` |
+| 종 | — | Homo sapiens 9606 | `SOURCE HOMO SAPIENS` 9606 |
+| 유전자 | CDK2 | CDK2 | `GENE: CDK2` |
+| 서열 길이 | — | 298 | `DBREF 1 298` |
+
+Open Targets `proteinIds` 에 `P24941 (uniprot_swissprot)` 가 있어 세 출처가 같은
+단백질을 가리킨다. UniProt 의 298잔기가 3RPR `DBREF 1–298` 과 맞아
+**wild type 전장 서열**이라는 앞 절의 결론을 독립적으로 뒷받침한다.
+
+### URL 7개 중 5개만 자동 확인됐다
+
+HTTP 200: Open Targets 타겟·근거 페이지, UniProt REST, RCSB 3RPR, ChEMBL301.
+**확인 실패 2건**: JCI DOI 는 503(자동 조회 차단), clinicaltrials.gov 는 로컬
+TLS 인증서 폐기 목록 오프라인 오류다. **URL 이 틀린 게 아니라 이 컴퓨터에서
+자동 조회가 막힌 것**이고, 확인하지 못한 것을 확인한 것처럼 쓰지 않기 위해
+문서에 상태를 그대로 남기고 "브라우저로 열어 확인"이라고 적었다.
+
+### 남긴 것
+
+- `experiment/00_target_evidence/` — API 응답 원자료 5개 + `README.md`(교차 대조표)
+  + `refetch.md`(재수집 curl 명령). AI 답변이 아니라 DB 응답을 그대로 저장했다
+- `01_data.md` — 타겟·구조 한 줄 요약, 근거 URL 표, 후보 타겟 비교 표
+- `SKILL.md` §1-2 — 보고서가 위 두 표를 반드시 싣게 했다
+- `05_report_prompt.md` §2 — 들어갈 것에 두 표를 추가했다
+- 3RPR 원본·증거 파일을 `03_redocking/` 에서 `00_target_evidence/` 로 옮겼다
