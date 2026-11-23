@@ -113,7 +113,11 @@
    - 난수 시드 고정(ETKDGv3 randomSeed=42, RF random_state=42, GNINA seed 1,
      REINVENT sampling seed 20261117)
    - scaffold split 과 누출 방지 절차(val/test 골격이 train 에 없음)
-   - 모델 revision 고정, 스크립트·결과 파일 경로 명시
+   - ChemBERTa 는 HuggingFace revision 을 고정하지 않았다. 대신 내려받은 가중치
+     파일의 sha256 을 적어 같은 가중치인지 확인할 수 있게 했다 (`03_screening.md`).
+     **"revision 을 고정했다"고 쓰지 않는다.** REINVENT prior 는 Zenodo DOI 와
+     sha256 을 모두 적었다 (`06_reinvent.md`)
+   - 스크립트·결과 파일 경로 명시
    - prior 가중치는 출처(Zenodo DOI)와 sha256 을 적었다
 6. **탐색 범위를 넓힌 방법** — 과제 명세 필수 포함 4번이다. §9 에서 두 가지를 쓴다.
    - 3단계 다양성 선별(sphere exclusion)로 **기존 집합 안에서** 범위를 넓힌 것
