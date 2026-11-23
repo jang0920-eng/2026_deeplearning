@@ -18,4 +18,5 @@ step,stage,n,source,note
 6,1단계와 같은 기준 물리화학 필터 통과,5581,experiment/15_reinvent/filter/07_filter_counts.json:passed,기준을 바꾸지 않고 재사용했다
 6,2단계와 같은 모델 ML 점수 상위 50,50,experiment/15_reinvent/ml/08_screen_stats.json:top_n_saved,경계 점수 0.595. 점수 중앙값 0.342 로 3단계 선별 1000개(0.806)보다 낮다
 6,생성 분자 리간드 3D 구조 생성 성공,50,experiment/15_reinvent/ligands_3d/10_ligand_prep_stats.json:prepared,입력 50개. 실패 0개
-6,생성 분자 도킹,PENDING,scripts/17_dock_generated.ipynb,Colab 미실행. 이 행이 PENDING 인 동안 보고서는 6단계 도킹 비교를 쓰지 않는다
+6,생성 분자 GNINA 도킹 점수 산출 성공,48,experiment/17_docking_generated/17_docking_results.csv,입력 50개(G001~G050) 중 48개 성공. 실패 2개 — G010 / G037. 4단계와 같은 수용체·박스·num_modes 9·seed 로 돌려 점수를 직접 비교한다 (검증: 18_comparison.json 조건_검증)
+6,생성 분자 중 ChEMBL vina_top 상위 100 경계보다 좋은 것,3,experiment/17_docking_generated/18_comparison.json:생성_분자의_ChEMBL_분포_내_위치.ChEMBL_상위100_경계보다_좋은_생성분자_수,경계는 ChEMBL 995개의 vina_top 100번째 값 -9.775. 도킹 점수 기준이며 합성 가능성은 검증하지 않았다

@@ -31,8 +31,10 @@ COUNTS = os.path.join(ROOT, "experiment", "00_counts.csv")
 
 # 행 수를 그대로 세지 않고 따로 세어야 하는 CSV
 SPECIAL = {
-    # 도킹은 996행을 모두 남기고 실패한 행은 vina_top 이 비어 있다
+    # 도킹은 입력 행을 모두 남기고 실패한 행은 vina_top 이 비어 있다
     "experiment/11_docking/11_docking_results.csv":
+        lambda rows: sum(1 for r in rows if r.get("vina_top") not in (None, "", "nan")),
+    "experiment/17_docking_generated/17_docking_results.csv":
         lambda rows: sum(1 for r in rows if r.get("vina_top") not in (None, "", "nan")),
 }
 
