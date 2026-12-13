@@ -58,6 +58,9 @@ try {
     }
 
     if ($Pdf) {
+        # Repaginate/Find 가 문서를 "변경됨"으로 표시해 읽기 전용 내보내기가 막힌다.
+        # 내용은 건드리지 않았으므로 변경 표시만 지운다.
+        $doc.Saved = $true
         $out = [System.IO.Path]::GetFullPath((Join-Path (Get-Location) $Pdf))
         $doc.ExportAsFixedFormat($out, 17)   # wdExportFormatPDF
         Write-Output "PDF    : $out"
