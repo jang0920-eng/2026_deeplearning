@@ -90,7 +90,11 @@ FIGDIR = os.path.join(ROOT, "experiment", "06_figures")
 ADMET_SUMMARY = os.path.join(ROOT, "experiment", "13_admet", "13_admet_summary.md")
 
 def fig_exists(name):
-    return os.path.isfile(os.path.join(FIGDIR, name + ".png"))
+    # 호출부는 이미 ".png" 가 붙은 이름을 넘긴다. 덧붙이면 fig6_x.png.png 를 찾아
+    # 전부 없는 것이 되고 figure() 가 그림 삽입 전에 return 한다 (12/13 수정).
+    if not name.lower().endswith(".png"):
+        name += ".png"
+    return os.path.isfile(os.path.join(FIGDIR, name))
 
 # 후보 표 파싱
 def load_final_candidates():
@@ -157,7 +161,7 @@ SECTION_LIMITS = {
     "스크리닝 결과": (1400, 3, 2),
     "최종 후보 구조": (1400, 3, 2),
     "탐색 범위": (1000, 3, 1),
-    "한계와 재현성": (900, 0, 0),
+    "한계와 재현성": (1900, 0, 0),
     "참고문헌": (250, 1, 0),
 }
 counts = {k: {"text":0,"tables":0,"figures":0} for k in SECTION_LIMITS}
@@ -486,6 +490,8 @@ table_rows([
     ["예상 소요", "약 15시간 (하루 4시간 × 4일)"],
     ["리간드 준비", "ETKDG 시드 고정(42), MMFF 2000회, 수렴 확인"],
 ], title="표 14. 본 도킹 확정 설정 (02_docking.md §6)")
+figure("fig8_docking_scores.png",
+       "그림 4. 도킹 점수 분포와 2단계 ML 점수 vs 4단계 Vina Spearman 상관 (원본: experiment/06_figures/fig8_docking_scores.png)")
 
 set_section("스크리닝 결과")
 heading("7. 스크리닝 결과", 1)
@@ -498,7 +504,7 @@ para(
     "(03_screening.md §2단계 적용). "
 )
 figure("fig4_ml_screen.png",
-       "그림 4. 142만 개 ML 점수 분포와 test 분자 회수 곡선 (원본: experiment/06_figures/fig4_ml_screen.png)")
+       "그림 5. 142만 개 ML 점수 분포와 test 분자 회수 곡선 (원본: experiment/06_figures/fig4_ml_screen.png)")
 table_rows([
     ["예측 확률", "분자 수", "비율"],
     ["≥ 0.5", "154,536", "10.85%"],
@@ -531,7 +537,7 @@ para(
     "(03_screening.md §3단계)."
 )
 figure("fig5_diversity.png",
-       "그림 5. 선별 방식별 구조 중복과 도킹 대상의 물성 분포 (원본: experiment/06_figures/fig5_diversity.png)")
+       "그림 6. 선별 방식별 구조 중복과 도킹 대상의 물성 분포 (원본: experiment/06_figures/fig5_diversity.png)")
 table_rows([
     ["항목", "다양성 선별 1,000개", "점수 상위 1,000개 (비교용)"],
     ["서로 다른 Murcko 골격 수", "775", "426"],
@@ -552,8 +558,6 @@ para(
     "도킹 점수 중앙값은 −8.657, 최저 −11.155, CNNaffinity 중앙값 7.149다 "
     "(02_docking.md §6-1)."
 )
-figure("fig8_docking_scores.png",
-       "그림 6. 도킹 점수 분포와 2단계 ML 점수 vs 4단계 Vina Spearman 상관 (원본: experiment/06_figures/fig8_docking_scores.png)")
 para(
     "두 점수(Vina vs CNNaffinity)의 Spearman ρ는 −0.431이다. 부호는 일치 방향이지만 "
     "크기가 작아 서로 다른 순위를 준다는 뜻이다. "
@@ -688,6 +692,7 @@ bullet("스크립트·결과 파일 경로 명시: scripts/01_fetch_chembl_cdk2.
 bullet("검증 우선: 생성 분자 도킹 비교 전 조건 검증을 먼저 했다(scripts/18_compare_generated_docking.py — num_modes 두 집합 모두 9, dock_id 충돌 0건, G001~G050 전부 존재, 어긋나면 종료 코드 1로 중단). Spearman 직접 구현 교차 검증: scipy 없이 직접 구현한 Vina vs CNNaffinity ρ=−0.386이 Colab 노트북이 독립적으로 계산한 값과 일치했다.")
 
 set_section("참고문헌")
+heading("11. 참고문헌", 1)
 para(
     "아래 문헌은 skill/01_data.md와 04_admet.md에 적힌 것만 인용한다."
 )
