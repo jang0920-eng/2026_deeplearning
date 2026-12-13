@@ -75,7 +75,7 @@
 |---|---|---|---|
 | 4·29 | `report/` 에 최종 보고서 (최대 20쪽 DOCX/PDF) | ✅ **완료 (12/13)** | `report/final.docx` · `final.pdf` **18장**. Word 로 실측했다. 표 23개·그림 9개·본문 8,873자. 본문 맑은 고딕 11pt |
 | 28·29 | 재생 시험 — 새 폴더 clone + 새 Solar 세션에서 수치 일치 | 🔶 **절반 완료 (12/13)** | **스크립트 수준은 통과.** 새 폴더에 clone 해 `scripts/generate_final_report.py` 를 돌리니 단락 110·표 23·그림 9 가 같고 **본문과 표 내용이 완전히 일치**했다(18장). 저장소 밖 파일에 의존하지 않는다. **남은 것은 새 Solar 세션이 스킬만 읽고 같은 수치를 다시 도출하는가** 다 |
-| 11 | 원 구조에서 scaffold 를 강조한 PNG | **없다** | `fig10_candidates.png` 은 구조 격자이고 scaffold 강조는 아니다. 가독성 가점 여지 |
+| 11 | 원 구조에서 scaffold 를 강조한 PNG | ✅ **완료 (12/13)** | `fig12_scaffold_highlight.png` (`scripts/19_figures_scaffold.py`). 상위 8개 원 구조에 Bemis-Murcko scaffold 를 주황으로 강조했다. **보고서 §8 에 그림 8 로 넣었다** — `fig10_candidates` 를 대체한다 |
 | 19·20 | 직렬 vs 병렬(worker 2개) 경과시간·메모리·실패 수 비교 | **안 했다** | 실습 항목이고 29쪽 배점에는 없다. 도킹은 이미 완료돼 재실행은 Colab 할당량을 쓴다 |
 
 ### 왜 19·20쪽을 하지 않았는지

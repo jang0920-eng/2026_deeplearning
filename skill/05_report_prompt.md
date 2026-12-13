@@ -223,8 +223,14 @@ for t in doc.tables:
 - 그림 파일은 `experiment/06_figures/` 의 것을 쓴다. 없는 그림을 만들지 않는다.
   쓸 수 있는 그림은 11개다 — `fig1_redocking` `fig2_model_comparison` `fig3_filter_funnel`
   `fig4_ml_screen` `fig5_diversity` `fig6_pipeline_funnel` `fig7_docking_time`
-  `fig8_docking_scores` `fig9_admet_funnel` `fig10_candidates` `fig11_reinvent_space`.
-  **`fig10_candidates.png` 를 빠뜨리지 않는다** (§8 최종 후보 구조 그림이다).
+  `fig8_docking_scores` `fig9_admet_funnel` `fig10_candidates` `fig11_reinvent_space`
+  `fig12_scaffold_highlight`.
+  **§8 에는 `fig10_candidates` 대신 `fig12_scaffold_highlight` 를 쓴다 (12/13).**
+  fig12 는 같은 상위 8개 구조에 Bemis-Murcko scaffold 를 강조한 것이고
+  W13 11쪽의 "원 구조에서 scaffold 를 강조한 PNG" 요구에 대응한다.
+  fig10 이 범례로 싣던 Vina·CNNaffinity 점수는 최종 후보 표에 이미 있으므로
+  그림에서 빠져도 잃는 것이 없다 (표로 전달되는 것을 그림으로 중복하지 않는다).
+  **`fig12_scaffold_highlight.png` 를 빠뜨리지 않는다** (§8 최종 후보 구조 그림이다).
   `fig3_filter_funnel` 은 `fig6_pipeline_funnel` 과 겹치므로 둘 중 하나만 쓴다
 
 ## 이 프로젝트에서 반드시 드러나야 하는 것

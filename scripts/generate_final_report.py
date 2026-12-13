@@ -604,8 +604,15 @@ para(
     "실질적으로 DILI 단일 지표가 깔때기를 지배했다(탈락 70개 중 58개). "
     "원인은 추정만 가능해 확인하지 않았고 원인으로 쓰지 않는다(04_admet.md §6 ⚠)."
 )
-figure("fig10_candidates.png",
-       "그림 8. 최종 후보 30개 구조 (원본: experiment/06_figures/fig10_candidates.png)")
+figure("fig12_scaffold_highlight.png",
+       "그림 8. 최종 후보 상위 8개의 2D 구조와 Bemis-Murcko scaffold 강조 "
+       "(원본: experiment/06_figures/fig12_scaffold_highlight.png)")
+para(
+    "후보 30개에서 서로 다른 scaffold가 29개다. 둘이 공유하는 scaffold는 1개뿐이다. "
+    "3단계 다양성 선별이 의도한 대로 서로 다른 골격을 남겼다는 뜻이다. "
+    "다만 scaffold가 분자의 67~88%를 차지한다. 곁사슬이 적은 고리 중심 분자들이다. "
+    "scaffold가 같다고 활성이 같은 것은 아니다(scripts/19_figures_scaffold.py)."
+)
 
 cand_rows = [["순위", "dock_id", "ChEMBL ID", "vina_top", "CNNaffinity", "hERG 백분위", "AMES 백분위", "DILI 백분위", "QED"]]
 for c in CAND:
