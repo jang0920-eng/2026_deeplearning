@@ -81,9 +81,10 @@ if not ok:
 
 # ---- 이후 섹션별 텍스트 카운트 유지하며 docx 생성 --------------------
 from docx import Document
-from docx.shared import Pt, Inches, RGBColor
+from docx.shared import Pt, Inches, RGBColor, Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.oxml.ns import qn
 
 FIGDIR = os.path.join(ROOT, "experiment", "06_figures")
 ADMET_SUMMARY = os.path.join(ROOT, "experiment", "13_admet", "13_admet_summary.md")
@@ -130,9 +131,16 @@ CAND = load_final_candidates()
 
 doc = Document()
 style = doc.styles['Normal']
-style.font.name = 'Calibri'
+style.font.name = '맑은 고딕'
 style.font.size = Pt(11)
 style.paragraph_format.space_after = Pt(4)
+style.paragraph_format.space_before = Pt(0)
+style.element.rPr.rFonts.set(qn('w:eastAsia'), '맑은 고딕')
+for section in doc.sections:
+    section.top_margin = Cm(2.0)
+    section.bottom_margin = Cm(2.0)
+    section.left_margin = Cm(2.2)
+    section.right_margin = Cm(2.2)
 for lvl, sz in [(1,18),(2,14)]:
     st = doc.styles[f'Heading {lvl}']
     st.font.size = Pt(sz)
@@ -141,13 +149,13 @@ for lvl, sz in [(1,18),(2,14)]:
 # 섹션별 카운터
 SECTION_LIMITS = {
     "요약": (600, 1, 0),
-    "질환·타겟 선정": (1400, 3, 0),
+    "질환·타겟 선정": (1400, 4, 0),
     "데이터": (800, 2, 0),
     "파이프라인 개요": (600, 1, 1),
     "활성 예측 모델 비교": (1600, 3, 1),
     "도킹 설정과 검증": (1600, 4, 2),
-    "스크리닝 결과": (1400, 2, 2),
-    "최종 후보 구조": (1400, 2, 2),
+    "스크리닝 결과": (1400, 3, 2),
+    "최종 후보 구조": (1400, 3, 2),
     "탐색 범위": (1000, 3, 1),
     "한계와 재현성": (900, 0, 0),
     "참고문헌": (250, 1, 0),
@@ -243,11 +251,6 @@ para(
     "'미충족 수요가 전혀 해결되지 않았다'고 쓰지 않는다. "
     "아래 표에 임상 단계 후보를 정리한다(01_data.md 표)."
 )
-para(
-    "승인된 선택적 CDK2 억제제는 아직 없다. 임상 1~2상 후보가 여럿 있어 "
-    "'미충족 수요가 전혀 해결되지 않았다'고 쓰지 않는다. "
-    "아래 표에 임상 단계 후보를 정리한다(01_data.md 표)."
-)
 table_rows([
     ["후보", "개발사", "단계"],
     ["tegtociclib (PF-07104091)", "Pfizer", "1/2a상 (NCT04553133)"],
@@ -294,8 +297,8 @@ para(
     "UniProt P24941의 1–298 전체와 대응하고 SEQADV 8개는 전부 EXPRESSION TAG이며 "
     "ENGINEERED MUTATION 항목은 0개다. "
     "파일 전체에 변이(mutation) 문자열이 0회다. "
-    "탈락시킨 구조는 6INL(결손 구간 148–162가 포켓 잔기 Asp145 직후)과 "
-    "5L2W(해상도 2.80 Å, cyclin E 동반)다. "
+    "탈락시킨 구조는 6INL(결손 구간 148–162가 포켓 잔기 Asp145 직후, 결합 부위 신뢰도 저하)과 "
+    "5L2W(해상도 2.80 Å, cyclin E 동반으로 불필요하게 복잡)다. "
     "한계: 이 구조로 변이 특이적 작용은 판정할 수 없다."
 )
 table_rows([
@@ -305,11 +308,6 @@ table_rows([
     ["SEQADV", "8개 전부 EXPRESSION TAG (−7~0)", "ENGINEERED MUTATION 0개"],
     ["파일 전체", "mutation 문자열 0회", "점 변이 미기재"],
 ], title="표 5. 3RPR wild type 근거 (01_data.md 단백질 구조 선정)")
-para(
-    "탈락시킨 구조는 6INL(결손 구간 148–162가 포켓 잔기 Asp145 직후)과 "
-    "5L2W(해상도 2.80 Å, cyclin E 동반)다. "
-    "한계: 이 구조로 변이 특이적 작용은 판정할 수 없다."
-)
 
 set_section("데이터")
 heading("3. 데이터", 1)
@@ -540,7 +538,7 @@ table_rows([
     ["집합 내 최근접 유사도 평균", "0.526", "0.788"],
 ], title="표 17. 다양성 선별 결과 (experiment/09_diversity/; 03_screening.md)")
 para(
-    "점수만 보고 1,000개를 뽑으면 골격이 426종이다. "
+    "점수만 보고 1,000개를 뽑으면 골격이 426종이지만 sphere exclusion으로는 775종이 됐다. "
     "같은 도킹 시간(약 16시간)으로 1.8배 넓은 화학 공간을 보기 위한 선택이다. "
     "선택된 분자의 RF 점수는 0.760~1.000이고 ML 순위로는 4,363위까지 내려갔다. "
     "점수를 일부 포기하고 구조적 다양성을 얻은 것이다(03_screening.md)."
@@ -562,8 +560,8 @@ para(
     "그래서 상위 100개를 두 점수의 순위 평균으로 고른 설계가 타당했다(02_docking.md). "
 )
 para(
-    "vina_top이 양수인 분자가 9개(0.9%) 있는데 같은 분자의 vina_best는 9개 전부 음수다. "
-    "CNN이 물리적으로 충돌이 있는 포즈를 1위로 올린 경우다. "
+    "CNN rescore가 충돌 포즈를 1위로 올린 경우가 실측됐다: "
+    "vina_top이 양수인 분자가 9개(0.9%) 있고, 같은 분자의 vina_best는 9개 전부 음수(−7.6~−9.9)다. "
     "두 값을 모두 기록하기로 한 결정 덕분에 볼 수 있었다(02_docking.md §6-1 결론 4)."
 )
 para("5단계 ADMET은 아래와 같이 통과했다(04_admet.md §6; 13_admet_summary.md).")
@@ -617,29 +615,22 @@ para(
     "실험 검증은 수행하지 않았다(13_admet_summary.md ⚠)."
 )
 para(
-    "포켓 상호작용과 기존 억제제 비교: 3RPR의 공결정 리간드 25Z의 결합 자세는 "
-    "redocking으로 RMSD 0.56~0.60 Å로 재현했다. "
+    "pocket 상호작용과 기존 억제제 비교: "
+    "3RPR의 공결정 리간드 25Z의 결합 자세는 redocking으로 RMSD 0.56~0.60 Å로 재현했다. "
     "5L2W의 dinaciclib은 임상 화합물이므로 최종 후보와의 비교 대상으로 보관한다 "
-    "(01_data.md; 02_docking.md). "
-    "후보별 제외 이유는 experiment/07_filter/07_filter_audit_labeled.csv에 있다 "
-    "(라벨 데이터 2,724개 중 통과 1,528 / 탈락 1,196: lead-like 948, PAINS 146, Lipinski 94, 크기 8). "
-    "142만 전체의 분자별 감사는 저장하지 않았다."
+    "(01_data.md; 02_docking.md)."
 )
 
 set_section("탐색 범위")
 heading("9. 탐색 범위", 1)
 para(
-    "1~3단계는 ChEMBL 290만 개라는 이미 존재하는 집합 안에서 추렸다. "
-    "깔때기가 좁히기만 하므로 그 집합에 없는 구조는 끝까지 나오지 않는다. "
     "탐색 범위를 넓힌 방법은 두 가지다: 집합 안에서의 다양성 선별, "
     "집합 밖에서의 REINVENT 생성(03_screening.md; 06_reinvent.md)."
 )
 para(
     "첫째, 3단계 sphere exclusion으로 기존 집합 안에서 범위를 넓혔다. "
     "점수 상위 1,000개만 뽑으면 골격이 426종이지만 sphere exclusion으로 775종이 됐다 "
-    "(03_screening.md §3단계)."
-)
-para(
+    "(03_screening.md §3단계). "
     "둘째, 6단계로 REINVENT prior sampling을 돌려 집합 밖에 분자를 만들었다. "
     "REINVENT는 SMILES를 token 열로 보고 다음 token을 예측하는 LSTM이라 "
     "학습 분포에서 새 SMILES를 만들어 낸다. "
@@ -667,36 +658,11 @@ para(
     "이것을 실패로 쓰지 말고 깔때기를 ChEMBL에서 시작한 선택의 근거로 쓴다(06_reinvent.md §5)."
 )
 para(
-    "신규 9,609개와 기존 집합의 최근접 Tanimoto 중앙값은 "
-    "3단계 선별 1,000개 대비 0.237, CDK2 활성 분자 대비 0.264다. "
-    "기존 집합과 지문이 크게 다른 영역에서 나왔다는 뜻이고, "
-    "탐색 범위를 넓혔다는 주장의 근거가 된다(06_reinvent.md §5). "
-    "다만 유사도가 낮은 것이 활성이 좋은 뜻은 아니다."
-)
-para(
     "판정 기준은 결과를 보기 전에 정했다. 생성 10,000개, 유효율 하한 85%, "
     "중복은 canonical SMILES 정확 일치로만 제거, 필터와 ML은 1·2단계 코드를 "
-    "기준 변경 없이 그대로 사용, 도킹 후보 50개(996개가 19~22시간이므로 50개는 약 1시간) "
-    "(06_reinvent.md §3)."
-)
-para(
-    "142만 라이브러리와 242개(2.46%)가 정확히 일치했다. "
-    "정확 일치는 제거했지만 그것으로 전부 걸러지지 않는다(06_reinvent.md §5). "
-)
-para(
-    "원래 계획은 6단계가 '15~30 → 신규 구조', 즉 최종 후보를 출발점으로 확장하는 그림이었다. "
-    "실제로 한 것은 prior의 무조건부 sampling이라 특정 후보에서 출발하지 않는다. "
-    "후보에서 출발하려면 80~95 MB 트랜스포머(liborvent·mol2mol)가 필요해 재구현이 무겁다. "
-    "4·5단계가 끝나 최종 후보가 확정된 뒤에 판단한다(06_reinvent.md §5 ⚠)."
-)
-para(
-    "생성 분자 50개의 도킹은 48개 성공(실패 2개: G010, G037), 3,558초(1.0시간)다. "
-    "vina_top 중앙값 −8.20으로 ChEMBL 995개(−8.66)보다 0.46 낮다. "
-    "그런데 생성 최고점 −10.92는 ChEMBL 995개의 상위 0.5%에 들고, "
-    "ChEMBL 상위 100번째 값 −9.775보다 좋은 생성 분자가 3개 있다(06_reinvent.md §7; 00_counts.csv). "
-    "생성 집합 전체는 ChEMBL보다 못하지만 상위 몇 개는 ChEMBL 상위권과 겹친다. "
-    "생성 분자는 ADMET 하드 필터를 통과한 집합이 아니고 합성 가능성을 검증하지 않았으므로 "
-    "최종 후보에 넣지 않는다. §9에서 별도 집합으로 다룬다(06_reinvent.md §7)."
+    "기준 변경 없이 그대로 사용, 도킹 후보 50개(996개가 19~22시간이므로 50개는 약 1시간). "
+    "142만 라이브러리와 242개(2.46%)가 정확히 일치했고 정확 일치는 제거했지만 "
+    "그것으로 전부 걸러지지 않는다(06_reinvent.md §5)."
 )
 table_rows([
     ["vina_top (낮을수록 선호)", "ChEMBL 995", "생성 48"],
@@ -708,15 +674,20 @@ set_section("한계와 재현성")
 heading("10. 한계와 재현성", 1)
 para(
     "이 프로젝트는 계산 예측이다. 실험 검증을 하지 않았다. "
-    "도킹 점수는 실험으로 검증된 결합 친화도가 아니고 순위를 정하는 도구다. "
-    "ML 점수도 마찬가지다. 새 후보에 대해서는 순위만 산출하고 활성 여부를 단정하지 않는다 "
-    "(skill/05_report_prompt.md; 02_docking.md §7; 04_admet.md §7)."
+    "도킹 점수는 실험으로 검증된 결합 친화도가 아니고 순위를 정하는 도구다(새 후보는 순위만 산출한다)."
 )
-para("한계 목록:")
-para("재현성 장치:")
+bullet("사전학습 데이터에 평가 분자가 포함됐는지 확인할 수 없다(ChemBERTa·REINVENT prior·ADMET-AI 모두). ChemBERTa는 HuggingFace revision을 고정하지 않았고 실제 쓴 가중치 파일의 sha256만 적었다(10M-MTR f4363d33…, 77M-MLM 95571af2…). REINVENT prior는 Zenodo DOI + sha256을 모두 적어 동일 수준의 출처 기록이 가능하다.")
+bullet("1,528과 1,513은 서로 다른 것을 잰 값이다(1,528은 기준 통과 수, 1,513은 중복 제거 후 라이브러리 잔존 수). 차이금액: 2,724 → scaffold split 대상 2,721(동일 구조 3개 병합) → 기준 통과 1,525 → 점수 라이브러리 존재 1,513(12개가 같은 구조로 다른 ChEMBL ID에 대표돼 중복 제거). 미설명 0개.")
+bullet("ADMET 문턱 민감도는 백분위 80/90/95에서 통과가 2/30/56으로 15배까지 변한다. 견고하다는 증거가 아니라 민감하다는 증거다. 실질적으로 DILI 단일 지표가 깔때기를 지배했다(탈락 70개 중 58개). 원인은 추정만 가능해 쓰지 않는다.")
+bullet("3RPR은 wild type이므로 CDK2 변이체에 대한 선택성이나 내성 기전 질문은 그 변이 구조를 따로 구해야 답할 수 있다.")
+bullet("실험 검증은 수행하지 않았다. 최종 후보 30개는 계산 예측 기준 우선순위이며 실험적 hit이 아니다.")
+bullet("재현성 장치:")
+bullet("난수 시드: ETKDGv3 randomSeed=42, RF random_state=42, GNINA seed 1, REINVENT sampling seed 20261117.")
+bullet("Scaffold split·누출 방지: 같은 골격이 두 split에 걸치지 않는다(교집합 전부 0). val·test는 전부 단일 분자 골격이므로 test의 모든 분자는 처음 보는 골격이다. Scaler는 train에서만 fit했다.")
+bullet("스크립트·결과 파일 경로 명시: scripts/01_fetch_chembl_cdk2.py, scripts/08_ml_screen.py, scripts/13_admet.py, experiment/00_counts.csv, experiment/11_docking/11_docking_results.csv, experiment/13_admet/13_final_candidates.csv. 도킹 입력 SDF를 저장소에 커밋해 고정했다.")
+bullet("검증 우선: 생성 분자 도킹 비교 전 조건 검증을 먼저 했다(scripts/18_compare_generated_docking.py — num_modes 두 집합 모두 9, dock_id 충돌 0건, G001~G050 전부 존재, 어긋나면 종료 코드 1로 중단). Spearman 직접 구현 교차 검증: scipy 없이 직접 구현한 Vina vs CNNaffinity ρ=−0.386이 Colab 노트북이 독립적으로 계산한 값과 일치했다.")
 
 set_section("참고문헌")
-heading("11. 참고문헌", 1)
 para(
     "아래 문헌은 skill/01_data.md와 04_admet.md에 적힌 것만 인용한다."
 )
@@ -753,10 +724,10 @@ for name, (tmax, tmax_t, fmax) in SECTION_LIMITS.items():
     jud = "초과" if (txtjud=="초과" or tjud=="초과" or fjud=="초과") else "OK"
     print(f"{name:<18}{txt:>8}{tmax:>8}{tbl:>6}{tmax_t:>6}{fig:>6}{fmax:>6}  {jud}")
 print("-"*60)
-print(f"{'합계':<18}{tot_txt:>8}{11250:>8}{tot_t:>6}{22:>6}{tot_f:>6}{9:>6}")
+print(f"{'합계':<18}{tot_txt:>8}{11250:>8}{tot_t:>6}{24:>6}{tot_f:>6}{9:>6}")
 print("="*60)
 print(f"본문자 총합: {tot_txt} / 11250")
-print(f"표 총합: {tot_t} / 22")
+print(f"표 총합: {tot_t} / 24")
 print(f"그림 총합: {tot_f} / 9")
 if violations:
     print("초과 섹션:", ", ".join(violations))

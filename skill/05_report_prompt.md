@@ -168,15 +168,30 @@
 | **단락 뒤 간격** | **4pt** | 교수님 예시가 5pt. 기본값 10pt 는 2배다 |
 | 단락 앞 간격 | 0pt | — |
 | **줄간격** | 배수 **1.15 유지** | 교수님 예시는 더 넉넉하다(정확히 17pt). 1.0 까지 조이면 예시보다 빽빽해져 가독성 점수와 맞바꾼다 |
-| 좌우 여백 | 62pt | 교수님 예시와 같게. 쪽수 효과는 없었지만 폭이 넓어진다 |
-| 상하 여백 | 57pt | 현행 유지 |
+| 좌우 여백 | **2.2cm** (= 62pt) | 교수님 예시와 같게. 쪽수 효과는 없었지만 폭이 넓어진다 |
+| 상하 여백 | **2.0cm** (= 57pt) | 현행 유지 |
+| 본문 글꼴 | **맑은 고딕** | 한글 보고서다. Calibri 를 쓰지 않는다 (교수님 예시가 맑은 고딕) |
+
+⚠ **여백 단위를 혼동하지 마라.** `Cm(6.2)` 는 6.2cm 이고 **62pt 가 아니다**(62pt = 2.19cm).
+단위를 틀리면 본문 폭이 절반으로 줄어 쪽수가 폭증한다. `Cm()` 에는 위 표의 cm 값을 넣는다.
 
 ```python
-from docx.shared import Pt
+from docx.shared import Pt, Cm
 st = doc.styles['Normal']
+st.font.name = '맑은 고딕'
 st.font.size = Pt(11)
 st.paragraph_format.space_after = Pt(4)
 st.paragraph_format.space_before = Pt(0)
+for sec in doc.sections:
+    sec.top_margin = sec.bottom_margin = Cm(2.0)
+    sec.left_margin = sec.right_margin = Cm(2.2)
+```
+
+한글 글꼴은 `font.name` 만으로는 안 먹을 때가 있다. 안 먹으면 `w:eastAsia` 도 지정한다.
+
+```python
+from docx.oxml.ns import qn
+st.element.rPr.rFonts.set(qn('w:eastAsia'), '맑은 고딕')
 ```
 
 ⚠ **표 안 단락은 `Normal` 스타일 설정이 먹지 않는다.** 표 스타일이 덮어쓴다.
