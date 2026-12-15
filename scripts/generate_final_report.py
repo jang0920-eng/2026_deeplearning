@@ -184,7 +184,7 @@ SECTION_LIMITS = {
     "요약": (600, 1, 0),
     "질환·타겟 선정": (1400, 4, 0),
     "데이터": (800, 2, 0),
-    "파이프라인 개요": (600, 1, 1),
+    "파이프라인 개요": (600, 2, 1),   # 표 2개: 단계별 역할 + 1단계 필터 기준 (12/15, W13 8·9쪽)
     "활성 예측 모델 비교": (1600, 3, 1),
     "도킹 설정과 검증": (1600, 4, 2),
     "스크리닝 결과": (1400, 3, 2),
@@ -244,7 +244,7 @@ def figure(path, cap):
         return
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.add_run().add_picture(os.path.join(FIGDIR, path), width=Inches(6.0))
+    p.add_run().add_picture(os.path.join(FIGDIR, path), width=Inches(5.2))  # 6.0 -> 5.6: 표 9 추가로 20장이 돼 여유를 만들었다 (12/15)
     cap_p = doc.add_paragraph()
     r = cap_p.add_run(cap)
     r.italic = True
@@ -385,6 +385,22 @@ table_rows([
     ["5. ADMET", "100 → 30", "로컬 CPU", "ADMET-AI 2.0.1", "13_admet.py"],
 ], title="표 8. 단계별 역할과 도구 (03_screening.md)")
 para(
+    "1단계 물리화학 필터의 기준과 탈락 수는 아래와 같다. 순서대로 적용했고 집계는 "
+    "처음 걸린 사유 기준이다. 가장 많이 걸러낸 것은 lead-like 조건(104만 개, 36%)이다. "
+    "도킹 시간이 회전결합 수에 비례하므로 출발 물질을 lead-like 영역에 두었다. "
+    "다만 Ro5와 lead-like는 경구 흡수 경험칙이고 결합력·효능의 근거가 아니다. "
+    "실제로 이 조건은 알려진 CDK2 활성 분자의 45%도 떨어뜨린다(03_screening.md §1단계). "
+)
+table_rows([
+    ["탈락 사유", "제거 수", "기준"],
+    ["파싱 실패·무기 원소", "619", "구조를 못 읽거나 금속 착물"],
+    ["크기 범위 밖", "142,094", "중원자 < 10 또는 > 50"],
+    ["lead-like 위반", "1,039,701", "MW > 450 또는 회전결합 > 7"],
+    ["Lipinski(Ro5) 위반", "149,073", "logP > 5, HBD > 5, HBA > 10"],
+    ["PAINS 구조", "87,750", "위양성 빈발 구조"],
+    ["중복 구조", "54,625", "정규 SMILES 동일"],
+], title="표 9. 1단계 물리화학 필터 (experiment/07_filter/07_filter_counts.json)")
+para(
     "도킹 입력은 3단계 1,000개 중 3D 구조 생성 성공 996개에서 시작한다(실패 4개: "
     "MMFF 힘 상수 없음 3, embed 실패 1). "
 )
@@ -409,7 +425,7 @@ table_rows([
     ["ChemBERTa-77M-MLM + RF", "트랜스포머", "0.8262", "0.7446", "0.6309", "0.9245"],
     ["Morgan + LogReg", "지문", "0.7611", "0.7345", "0.7405", "0.7358"],
     ["ChemBERTa-77M-MLM + LogReg", "트랜스포머", "0.7400", "0.6832", "0.6962", "0.6918"],
-], title="표 9. 모델 비교 결과 (scaffold split test 273개, 활성 159개; 03_screening.md)")
+], title="표 10. 모델 비교 결과 (scaffold split test 273개, 활성 159개; 03_screening.md)")
 para(
     "채택은 Morgan+RF(PR-AUC 0.881)다. 표현을 학습하는 두 계열이 모두 고정된 지문에 졌다. "
     "학습 데이터가 2,721개로 작고 화학적으로 몇 개 골격에 몰려 있어, "
@@ -438,7 +454,7 @@ table_rows([
     ["모델", "config architectures", "hidden/layer/head", "pytorch_model.bin sha256"],
     ["ChemBERTa-10M-MTR", "RobertaForRegression", "384 / 3 / 12", "f4363d33047eef060388f6b2b1a95ac057bc58c396404c503c2b4fa3eda44d83"],
     ["ChemBERTa-77M-MLM", "RobertaForMaskedLM", "384 / 3 / 12", "95571af26b61ba8d56b9d61ff108b5c9afe96fd69ea3cbd1901d9421e3d2dd6d"],
-], title="표 10. ChemBERTa 가중치 sha256 (03_screening.md)")
+], title="표 11. ChemBERTa 가중치 sha256 (03_screening.md)")
 
 set_section("도킹 설정과 검증")
 heading("6. 도킹 설정과 검증", 1)
@@ -464,7 +480,7 @@ table_rows([
     ["CHEMBL100979", "1", "19.4초", "23.5초"],
     ["중앙값", "—", "63.5초", "62.5초"],
     ["평균", "—", "53.6초", "55.4초"],
-], title="표 11. 도킹 속도 실측 (원자료: experiment/02_gnina_speed/02_gnina_timing.csv; 02_docking.md)")
+], title="표 12. 도킹 속도 실측 (원자료: experiment/02_gnina_speed/02_gnina_timing.csv; 02_docking.md)")
 para(
     "도킹 시간은 분자 크기에 비례한다. 회전결합 수 Spearman ρ 0.875, 중원자 수 0.945다 "
     "(02_docking.md). 가장 작은 분자(중원자 17, 회전결합 1)가 19.4초, "
@@ -492,7 +508,7 @@ table_rows([
     ["검증", "입력", "top-pose RMSD", "9개 pose 중 최소", "판정"],
     ["A", "결정 좌표를 그대로 입력", "0.60 Å", "0.60 Å", "합격"],
     ["B", "SMILES에서 3D 구조를 새로 생성해 입력", "0.56 Å", "0.56 Å", "합격"],
-], title="표 12. Redocking 검증 (기준 2.0 Å; 02_docking.md)")
+], title="표 13. Redocking 검증 (기준 2.0 Å; 02_docking.md)")
 para(
     "RMSD는 rdMolAlign.CalcRMS로 계산했다(대칭만 고려, 정렬하지 않음). "
 )
@@ -507,7 +523,7 @@ table_rows([
     ["16 Å (현행)", "−8.80", "0.846"],
     ["20 Å", "−8.93", "0.787"],
     ["24 Å", "−8.91", "0.867"],
-], title="표 13. 박스 크기 점검 (02_docking.md §5)")
+], title="표 14. 박스 크기 점검 (02_docking.md §5)")
 para(
     "고친 리간드 준비 코드(시드 고정, MMFF 2000회, 수렴 확인)로 재실행하니 "
     "CHEMBL271182가 +1.10 → −8.56이 됐고 20개 중 양수 점수가 0개가 됐다. "
@@ -527,7 +543,7 @@ table_rows([
     ["CNN", "rescore 켬"],
     ["예상 소요", "약 15시간 (하루 4시간 × 4일)"],
     ["리간드 준비", "ETKDG 시드 고정(42), MMFF 2000회, 수렴 확인"],
-], title="표 14. 본 도킹 확정 설정 (02_docking.md §6)")
+], title="표 15. 본 도킹 확정 설정 (02_docking.md §6)")
 figure("fig8_docking_scores.png",
        "그림 4. 도킹 점수 분포와 2단계 ML 점수 vs 4단계 Vina Spearman 상관 (원본: experiment/06_figures/fig8_docking_scores.png)")
 
@@ -548,7 +564,7 @@ table_rows([
     ["≥ 0.5", "154,536", "10.85%"],
     ["≥ 0.7", "9,076", "0.64%"],
     ["≥ 0.9", "920", "0.065%"],
-], title="표 15. 142만 개 ML 점수 분포 (03_screening.md)")
+], title="표 16. 142만 개 ML 점수 분포 (03_screening.md)")
 para(
     "학습 데이터는 train+val 2,448개만 썼다. test 273개는 끝까지 제외해 "
     "142만 개 라이브러리 안에서 '학습에 쓰지 않은 미지의 분자' 역할을 하게 했다. "
@@ -560,7 +576,7 @@ table_rows([
     ["상위 0.1% (1,424개)", "8개", "117.6"],
     ["상위 1% (14,240개)", "26개", "38.2"],
     ["상위 5% (71,198개)", "39개", "11.5"],
-], title="표 16. 라이브러리 배경 농축 측정 (03_screening.md)")
+], title="표 17. 라이브러리 배경 농축 측정 (03_screening.md)")
 para(
     "test 활성 분자의 순위 중앙값은 상위 2.07%, 비활성 분자의 순위 중앙값은 상위 40.12%다. "
     "scaffold split이므로 이 68개의 골격은 학습에 전혀 쓰이지 않았다. "
@@ -580,7 +596,7 @@ table_rows([
     ["항목", "다양성 선별 1,000개", "점수 상위 1,000개 (비교용)"],
     ["서로 다른 Murcko 골격 수", "775", "426"],
     ["집합 내 최근접 유사도 평균", "0.526", "0.788"],
-], title="표 17. 다양성 선별 결과 (experiment/09_diversity/; 03_screening.md)")
+], title="표 18. 다양성 선별 결과 (experiment/09_diversity/; 03_screening.md)")
 para(
     "점수만 보고 1,000개를 뽑으면 골격이 426종이지만 sphere exclusion으로는 775종이 됐다. "
     "같은 도킹 시간(실측 21.7시간)으로 1.8배 넓은 화학 공간을 보기 위한 선택이다. "
@@ -597,14 +613,13 @@ para(
     "(02_docking.md §6-1)."
 )
 para(
-    "두 점수(Vina vs CNNaffinity)의 Spearman ρ는 −0.431이다. 부호는 일치 방향이지만 "
-    "크기가 작아 서로 다른 순위를 준다. 상위 100개를 두 점수의 순위 평균으로 "
-    "고른 설계는 그래서 타당하다(02_docking.md). "
+    "두 점수(Vina vs CNNaffinity)의 Spearman ρ는 −0.431이다. 크기가 작아 서로 다른 "
+    "순위를 준다. 상위 100개를 순위 평균으로 고른 설계는 그래서 타당하다(02_docking.md)."
 )
 para(
-    "CNN rescore가 충돌 포즈를 1위로 올린 경우가 실측됐다: "
-    "vina_top이 양수인 분자가 9개(0.9%) 있고, 같은 분자의 vina_best는 9개 전부 음수(−7.6~−9.9)다. "
-    "두 값을 모두 기록하기로 한 결정 덕분에 볼 수 있었다(02_docking.md §6-1 결론 4)."
+    "CNN rescore가 충돌 포즈를 1위로 올린 경우가 있다: vina_top이 양수인 분자 9개(0.9%)의 "
+    "vina_best는 전부 음수(−7.6~−9.9)다. 두 값을 모두 기록한 덕분에 보였다"
+    "(02_docking.md §6-1 결론 4)."
 )
 para("5단계 ADMET 하드 필터는 입력 100개 중 30개를 통과시켰다(04_admet.md §6; 13_admet_stats.json).")
 figure("fig9_admet_funnel.png",
@@ -617,7 +632,7 @@ table_rows([
     ["DILI 탈락", "58"],
     ["하드 필터 통과 (중복 위반 1회 집계)", "30"],
     ["최종 후보", "30"],
-], title="표 18. ADMET 하드 필터 결과 (experiment/13_admet/13_admet_stats.json)")
+], title="표 19. ADMET 하드 필터 결과 (experiment/13_admet/13_admet_stats.json)")
 para(
     "스크립트에 상한 30(N_FINAL)이 있지만 통과 수가 30이어서 잘리지 않았다. "
     "상위 30개를 고른 것이 아니다(04_admet.md §6 ⚠)."
@@ -632,7 +647,7 @@ table_rows([
     ["> 80 탈락", "2"],
     ["> 90 탈락 (채택)", "30"],
     ["> 95 탈락", "56"],
-], title="표 19. 문턱값 민감도 (experiment/13_admet/13_admet_stats.json)")
+], title="표 20. 문턱값 민감도 (experiment/13_admet/13_admet_stats.json)")
 para(
     "도킹 순위를 그대로 썼고 ADMET 지표에 가중치를 주어 섞지 않았다. "
     "가중치를 정할 근거가 없고 결과를 본 뒤에 고르면 원하는 분자가 올라오도록 맞춘 셈이 된다 "
@@ -646,8 +661,8 @@ figure("fig12_scaffold_highlight.png",
        "그림 8. 최종 후보 상위 8개의 2D 구조와 Bemis-Murcko scaffold 강조 "
        "(원본: experiment/06_figures/fig12_scaffold_highlight.png)")
 para(
-    "후보 30개에서 서로 다른 scaffold가 29개다. 둘이 공유하는 scaffold는 1개뿐이다. "
-    "3단계 다양성 선별이 의도한 대로 서로 다른 골격을 남겼다는 뜻이다. "
+    "후보 30개에서 서로 다른 scaffold가 29개이고 둘이 공유하는 것은 1개뿐이다. "
+    "3단계 다양성 선별이 의도대로 작동했다. "
     "다만 scaffold가 분자의 67~88%를 차지한다. 곁사슬이 적은 고리 중심 분자들이다. "
     "scaffold가 같다고 활성이 같은 것은 아니다(scripts/19_figures_scaffold.py)."
 )
@@ -658,8 +673,9 @@ for c in CAND:
         c["rank"], c["dock_id"], c["chembl_id"], c["vina_top"], c["cnn_affinity_top"],
         c["herg_pct"], c["ames_pct"], c["dili_pct"], c["qed"],
     ])
-table_rows(cand_rows, title="표 20. 최종 후보 30개 (원본: experiment/13_admet/13_final_candidates.csv)")
+table_rows(cand_rows, title="표 21. 최종 후보 30개 (원본: experiment/13_admet/13_final_candidates.csv)")
 para(
+    "수용성 예측(AqSolDB logS)은 중앙값 −4.15, 범위 −6.02~−2.98이다. "
     "위 값은 전부 계산 예측값이고 실험으로 측정한 약물동태·독성 자료가 아니다 "
     "(13_final_candidates.csv ⚠)."
 )
@@ -696,7 +712,7 @@ table_rows([
     ["신규 (정확 일치 없음)", "9,609 (97.54%)"],
     ["1단계 필터 통과", "5,581 (58.1%, ChEMBL 51.0%)"],
     ["2단계 ML 상위 50", "50 (도킹 후보)"],
-], title="표 21. REINVENT 생성 결과 (06_reinvent.md §5)")
+], title="표 22. REINVENT 생성 결과 (06_reinvent.md §5)")
 figure("fig11_reinvent_space.png",
        "그림 9. REINVENT 생성 화학공간 t-SNE·ML 점수 분포·최근접 Tanimoto (원본: experiment/06_figures/fig11_reinvent_space.png)")
 para(
@@ -717,7 +733,7 @@ table_rows([
     ["vina_top (낮을수록 선호)", "ChEMBL 995", "생성 48"],
     ["최저(최고점)", "−11.15", "−10.92"],
     ["중앙값", "−8.66", "−8.20"],
-], title="표 22. ChEMBL 995 vs 생성 48 도킹 비교 (experiment/17_docking_generated/18_comparison.json; 06_reinvent.md)")
+], title="표 23. ChEMBL 995 vs 생성 48 도킹 비교 (experiment/17_docking_generated/18_comparison.json; 06_reinvent.md)")
 
 set_section("한계와 재현성")
 heading("10. 한계와 재현성", 1)
@@ -745,7 +761,7 @@ table_rows([
     ["#", "문헌", "출처"],
     ["1", "Seriak D, Kim JY, Shapiro GI, Giordano A. Next-generation CDK inhibitors in HR+/HER2− breast cancer. J Clin Invest. 2026;136(20):e207631. doi:10.1172/JCI207631", "skill/01_data.md"],
     ["2", "Swanson K, et al. ADMET-AI: A machine learning ADMET platform for evaluation of large-scale chemical libraries. Bioinformatics. 2024. doi:10.1093/bioinformatics/btae416", "skill/04_admet.md"],
-], title="표 23. 참고문헌")
+], title="표 24. 참고문헌")
 para(
     "그 외 단백질·화합물 출처는 01_data.md §근거 URL의 URL을 직접 열어 확인할 수 있다 "
     "(Open Targets, UniProt, RCSB PDB, ChEMBL, clinicaltrials.gov). "
