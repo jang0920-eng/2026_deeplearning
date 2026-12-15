@@ -12,3 +12,13 @@
 `_reduce_body.py` 와 `_surgical_target.py` 에 어느 단락을 줄였는지가 들어 있다.
 
 재생성이 끝나 보고서가 정상 경로로 나오면 이 폴더는 지운다.
+
+## 구버전 생성 스크립트 4개도 여기로 옮겼다 (12/15)
+
+`make_final_report_v5~v7.py`, `make_report_v8.py` 를 `scripts/` 에서 옮겼다.
+**절대경로 `C:\Users\happi\deeplearning\cdk2` 가 박혀 있어 다른 컴퓨터에서 깨진다.**
+교수님이 clone 해서 재현할 때 `scripts/` 에 생성 스크립트가 여러 개 보이면 이것들을
+집을 수 있다. 12/15 재현 시험 1차에서 실제로 에이전트가 절대경로를 쓴 적이 있다.
+
+**보고서 생성 경로는 `scripts/generate_final_report.py` 하나뿐이다.**
+그 파일은 `__file__` 기준 상대경로만 쓰고 외부 라이브러리는 `python-docx` 하나다.

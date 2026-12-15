@@ -78,6 +78,31 @@ python scripts/13_admet.py --input experiment/11_docking/11_top_for_admet.csv \
 python scripts/06_figures.py && python scripts/12_figures_screen.py   # 그림
 ```
 
+## 보고서만 재현하기 (교수님 재현 경로)
+
+계산을 다시 돌릴 필요 없다. 저장소에 결과 파일이 들어 있다.
+
+```bash
+git clone https://github.com/jang0920-eng/2026_deeplearning.git
+cd 2026_deeplearning
+pip install python-docx          # 필요한 것은 이것 하나다
+python scripts/generate_final_report.py
+```
+
+- `report/final.docx` 가 새로 생성된다. **19장, 표 24개, 그림 9개**
+- 먼저 `experiment/00_counts.csv` 와 원본 파일을 대조하는 **검산 21항목**이 돌고,
+  하나라도 어긋나면 **보고서를 만들지 않고 종료한다**
+- 결과 파일이 없어도 같은 이유로 중단한다 (요약본으로 대체하지 않는다)
+- Solar Pro4 로 재현할 때는 `skill/screening-report/SKILL.md` 를 읽히면 된다
+
+⚠ **본문 글꼴이 맑은 고딕(Windows 기본)이다.** macOS·Linux 에서 다시 생성하면
+글꼴이 대체되어 쪽수가 달라질 수 있다. **제출본 `report/final.pdf` 는 19쪽으로 고정**돼
+있으므로 쪽수 확인은 PDF 로 한다.
+
+⚠ **1~6단계 계산 자체를 다시 돌리려면** ChEMBL 37 배포 파일(약 1 GB)을 따로 받아야 하고
+도킹에 Colab T4 로 약 22시간이 든다. 위 명령은 그 계산을 다시 하지 않고
+**이미 나온 결과로 보고서만 다시 만든다.**
+
 ### 환경
 
 | 환경 | 용도 | 주요 패키지 |
