@@ -1,0 +1,46 @@
+{
+  "ids": [
+    "C0001",
+    "C0083",
+    "C0167",
+    "C0249",
+    "C0331",
+    "C0413",
+    "C0496",
+    "C0578",
+    "C0660",
+    "C0742",
+    "C0824",
+    "C0906"
+  ],
+  "split": [
+    [
+      "C0001",
+      "C0167",
+      "C0331",
+      "C0496",
+      "C0660",
+      "C0824"
+    ],
+    [
+      "C0083",
+      "C0249",
+      "C0413",
+      "C0578",
+      "C0742",
+      "C0906"
+    ]
+  ],
+  "serial_seconds": 1003.3,
+  "parallel_seconds": 1016.6,
+  "speedup": 0.987,
+  "serial_gpu_mib": 205,
+  "parallel_gpu_mib": 321,
+  "serial_ok": 12,
+  "parallel_ok": 12,
+  "serial_fail": 0,
+  "parallel_fail": 0,
+  "tolerance": 0.01,
+  "checks_total": 15,
+  "checks_failed": 0
+}
