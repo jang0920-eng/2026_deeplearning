@@ -28,26 +28,33 @@ W13 28쪽 "재생 시험" 항목. **새 폴더에 clone 하고 새 Solar Pro4 �
 
 ---
 
-## 1. 준비 (사용자가 한다)
+## 1. 준비 — 이미 해 뒀다 (12/15)
 
-새 폴더에 clone 한다. **기존 작업 폴더에서 하지 않는다.**
+폴더를 만들어 두었다. **사용자가 따로 할 것은 없다.**
+
+```
+바탕 화면\repro_test\
+```
+
+저장소 루트가 곧 작업 폴더다 (`cdk2/` 라는 하위 폴더는 없다. 로컬
+`deeplearning\cdk2\` 가 저장소 루트에 대응한다).
+
+| 폴더 | 상태 |
+|---|---|
+| `report/` | **비어 있다** — 새 세션이 여기에 만든다 |
+| `report_ref/` | 치워 둔 정답지 (`final.docx` 19장, `final.pdf`) |
+| `report_archive_ref/` | 과거본 5개도 치웠다 — 베낄 거리를 남기지 않는다 |
+| `experiment/` `skill/` `scripts/` `docs/` | clone 그대로 |
+
+다시 만들어야 하면 이렇게 한다.
 
 ```bash
-cd ~/Desktop            # 어디든 지금 작업 폴더 밖
+cd ~/Desktop
+rm -rf repro_test
 git clone https://github.com/jang0920-eng/2026_deeplearning.git repro_test
-cd repro_test/cdk2
+cd repro_test
+mv report report_ref && mv report_archive report_archive_ref && mkdir report
 ```
-
-**기존 보고서를 치운다.** 새 세션이 그것을 베끼면 시험이 성립하지 않는다.
-
-```bash
-mv report report_ref    # 나중에 대조용으로 쓴다. 지우지 않는다
-mkdir report
-```
-
-이제 `report/` 가 비어 있고 `report_ref/final.docx` 가 정답지로 남는다.
-
----
 
 ## 2. 프롬프트 (그대로 붙여 넣는다)
 
