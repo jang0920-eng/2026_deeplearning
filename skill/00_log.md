@@ -1534,3 +1534,30 @@ W13 8·9쪽의 "Ro5 로 거르기 / 제외 이유 / Ro5 는 경구 흡수 경험
 표 21(최종 후보 30행)을 정본 CSV 와 대조해 불일치 0건. 표현 규칙 위반 0건.
 사양서가 이름을 댄 항목(logP·Lipinski·Ro5·logS·PAINS·GNINA·ADMET·REINVENT·ChEMBL)이
 전부 보고서 안에 있다.
+
+## 2026-12-15 — 제출 완료
+
+e-Class 에 제출했다. 제출물 3개.
+
+- GitHub 링크 `https://github.com/jang0920-eng/2026_deeplearning`
+- 보고서 `20251281_장다예_deeplearning.pdf` (19쪽, 본문 11pt)
+- AI 검증 로그 `AI 검증로그_deeplearning.hwpx`
+
+제출 전 마지막으로 실측한 것
+
+- 로컬과 원격이 ahead 0 / behind 0, 미커밋 파일 0개
+- PDF 쪽수 19 (상한 20), docx 의 Normal 스타일 11.0pt
+- GitHub 에서 새로 clone 해 `scripts/generate_final_report.py` 를 돌린 결과가
+  제출본과 텍스트 완전 동일 (단락+셀 813, 표 24, 그림 9). 두 번 확인했다.
+
+그 과정에서 고친 것
+
+- 구버전 생성 스크립트 4개(`make_final_report_v5~v7`, `make_report_v8`)에
+  절대경로 `C:\Users\happi\deeplearning\cdk2` 가 박혀 있어 다른 컴퓨터에서 깨진다.
+  `scripts/_scratch/` 로 옮겼다. 재현 경로를 `generate_final_report.py` 하나로 좁혔다.
+- README 에 "보고서만 재현하기" 절을 넣었다. clone → `pip install python-docx` →
+  스크립트 한 줄. 맑은 고딕이 Windows 글꼴이라 다른 OS 에서 쪽수가 달라질 수 있고
+  쪽수 확인은 PDF 로 한다는 주의도 적었다.
+
+마감은 12/19 밤이 아니라 **12/21(월) 09:00** 이었다 (e-Class 제출란 문구).
+엿새 전에 냈다.
