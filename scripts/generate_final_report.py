@@ -88,6 +88,8 @@ from docx.oxml.ns import qn
 
 FIGDIR = os.path.join(ROOT, "experiment", "06_figures")
 ADMET_SUMMARY = os.path.join(ROOT, "experiment", "13_admet", "13_admet_summary.md")
+# 최종 후보 표의 정본은 CSV 다. 요약 md 는 유효숫자가 깎여 있어 표에 쓰지 않는다 (12/15).
+FINAL_CANDIDATES = os.path.join(ROOT, "experiment", "13_admet", "13_final_candidates.csv")
 
 def fig_exists(name):
     # 호출부는 이미 ".png" 가 붙은 이름을 넘긴다. 덧붙이면 fig6_x.png.png 를 찾아
@@ -96,40 +98,67 @@ def fig_exists(name):
         name += ".png"
     return os.path.isfile(os.path.join(FIGDIR, name))
 
-# 후보 표 파싱
+# 후보 표 — 정본 CSV 에서 읽는다 (12/15 수정)
+#
+# 전에는 13_admet_summary.md 를 파싱했다. 그 표는 유효숫자가 깎여 있어
+# vina_top -11.00924 가 "-11", CNNaffinity 8.024953 이 "8" 로 들어갔고,
+# 1등과 3등이 같은 값으로 보였다. W13 24쪽 "실제 결과 파일의 수만 쓴다"에 어긋난다.
+# 더 나쁜 것은 정본 CSV 를 아예 읽지 않아 **CSV 가 없어도 보고서가 나왔다**는 점이다.
+# 중단 조건이 말뿐이었다. 요약본으로 조용히 넘어가는 경로는 두지 않는다.
+
+CAND_COLS = {
+    "rank": "final_rank",
+    "dock_id": "dock_id",
+    "chembl_id": "chembl_id",
+    "vina_top": "vina_top",
+    "cnn_affinity_top": "cnn_affinity_top",
+    "herg_pct": "hERG_drugbank_approved_percentile",
+    "ames_pct": "AMES_drugbank_approved_percentile",
+    "dili_pct": "DILI_drugbank_approved_percentile",
+    "qed": "QED",
+    "solubility": "Solubility_AqSolDB",
+}
+CAND_DIGITS = {"vina_top": 3, "cnn_affinity_top": 3, "herg_pct": 1, "ames_pct": 1,
+               "dili_pct": 1, "qed": 3, "solubility": 2}
+N_FINAL = 30
+
+
+def _stop(msg):
+    """중단 조건 — 추정으로 채우지 않고 멈춘다."""
+    print("중단: " + msg)
+    print("정본 파일을 복구한 뒤 다시 돌린다. 요약본이나 기억으로 채우지 않는다.")
+    sys.exit(3)
+
+
 def load_final_candidates():
+    if not os.path.isfile(FINAL_CANDIDATES):
+        _stop("최종 후보 정본이 없다 — experiment/13_admet/13_final_candidates.csv")
+    with io.open(FINAL_CANDIDATES, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if not rows:
+        _stop("13_final_candidates.csv 가 비어 있다")
+    missing = [c for c in CAND_COLS.values() if c not in rows[0]]
+    if missing:
+        _stop("13_final_candidates.csv 에 열이 없다: " + ", ".join(missing))
+    if len(rows) != N_FINAL:
+        _stop("최종 후보가 %d행이다 (기대 %d행). 00_counts.csv 와 어긋난다"
+              % (len(rows), N_FINAL))
+
     rows_out = []
-    with io.open(ADMET_SUMMARY, encoding="utf-8") as f:
-        text = f.read()
-    start = text.find("|   final_rank | dock_id")
-    if start == -1:
-        return rows_out
-    for line in text[start:].splitlines():
-        s = line.strip()
-        if not s.startswith("|") or s.count("|") < 9:
-            continue
-        cols = [c.strip() for c in s.split("|")[1:-1]]
-        if cols[0] in ("final_rank", ""):
-            continue
-        try:
-            rank = int(cols[0])
-        except ValueError:
-            continue
-        rows_out.append({
-            "rank": rank,
-            "dock_id": cols[1],
-            "chembl_id": cols[2],
-            "vina_top": cols[3],
-            "cnn_affinity_top": cols[4],
-            "herg_pct": cols[5],
-            "ames_pct": cols[6],
-            "dili_pct": cols[7],
-            "qed": cols[8],
-            "solubility": cols[9],
-        })
-        if len(rows_out) >= 30:
-            break
+    for r in sorted(rows, key=lambda x: int(x["final_rank"])):
+        out = {"rank": int(r["final_rank"]),
+               "dock_id": r["dock_id"],
+               "chembl_id": r["chembl_id"]}
+        for key, col in CAND_COLS.items():
+            if key in ("rank", "dock_id", "chembl_id"):
+                continue
+            raw = r[col]
+            if raw == "" or raw is None:
+                _stop("%s 의 %s 값이 비어 있다" % (r["dock_id"], col))
+            out[key] = "%.*f" % (CAND_DIGITS[key], float(raw))
+        rows_out.append(out)
     return rows_out
+
 
 CAND = load_final_candidates()
 
@@ -619,10 +648,10 @@ for c in CAND:
         c["rank"], c["dock_id"], c["chembl_id"], c["vina_top"], c["cnn_affinity_top"],
         c["herg_pct"], c["ames_pct"], c["dili_pct"], c["qed"],
     ])
-table_rows(cand_rows, title="표 20. 최종 후보 30개 (원본: experiment/13_admet/13_admet_summary.md)")
+table_rows(cand_rows, title="표 20. 최종 후보 30개 (원본: experiment/13_admet/13_final_candidates.csv)")
 para(
     "위 값은 전부 계산 예측값이고 실험으로 측정한 약물동태·독성 자료가 아니다 "
-    "(13_admet_summary.md ⚠)."
+    "(13_final_candidates.csv ⚠)."
 )
 para(
     "포켓 상호작용은 redocking으로 확인했다. 3RPR 공결정 리간드 25Z의 결합 자세를 "
