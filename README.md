@@ -67,6 +67,7 @@ python scripts/09_diversity_select.py                   # 도킹 1,000개 선별
 python scripts/10_ligand_prep.py                        # 3D 구조 (seed 고정)
 
 # 4단계 도킹은 Colab: scripts/11_dock_1000.ipynb → 11_top_for_admet.csv
+# (선택) 직렬 vs 2작업자 병렬 비교도 Colab: scripts/20_parallel_test.ipynb (약 30분)
 
 # 아래 둘은 chemprop 환경에서 (CPU, GPU 불필요)
 conda activate chemprop-env
