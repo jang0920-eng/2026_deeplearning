@@ -253,7 +253,7 @@ def figure(path, cap):
         return
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.add_run().add_picture(os.path.join(FIGDIR, path), width=Inches(5.2))  # 6.0 -> 5.6: 표 9 추가로 20장이 돼 여유를 만들었다 (12/15)
+    p.add_run().add_picture(os.path.join(FIGDIR, path), width=Inches(5.0))  # 6.0 -> 5.6 -> 5.2 -> 5.0: 쪽수가 늘 때 본문보다 그림 폭을 먼저 줄인다 (12/21)
     cap_p = doc.add_paragraph()
     r = cap_p.add_run(cap)
     r.italic = True
@@ -448,7 +448,8 @@ para(
 para(
     "두 ChemBERTa는 구조와 파라미터가 완전히 같다(hidden 384, layer 3, head 12, 3.43M). "
     "다른 것은 사전학습 데이터 규모(1,000만 vs 7,700만)와 목표뿐이다. "
-    "MTR이 MLM보다 좋은 것을 사전학습 목표의 차이로 돌릴 수 있다 "
+    "데이터가 적은 10M-MTR이 이겼으므로 규모만으로는 설명되지 않는다. 다만 두 조건이 "
+    "함께 다르므로 이 비교만으로 목표의 차이를 원인으로 단정할 수는 없다 "
     "(03_screening.md §10M-MTR vs 77M-MLM)."
 )
 para(
@@ -625,7 +626,7 @@ para(
     "(02_docking.md §6-1)."
 )
 para(
-    "두 점수(Vina vs CNNaffinity)의 Spearman ρ는 −0.431이다. 크기가 작아 서로 다른 "
+    "두 점수(Vina vs CNNaffinity)의 Spearman ρ는 도킹 995개에서 −0.431이다. 크기가 작아 서로 다른 "
     "순위를 준다. 상위 100개를 순위 평균으로 고른 설계는 그래서 타당하다(02_docking.md)."
 )
 para(
@@ -633,7 +634,6 @@ para(
     "vina_best는 전부 음수(−7.6~−9.9)다. 두 값을 모두 기록한 덕분에 보였다"
     "(02_docking.md §6-1 결론 4)."
 )
-para("5단계 ADMET 하드 필터는 입력 100개 중 30개를 통과시켰다(04_admet.md §6; 13_admet_stats.json).")
 figure("fig9_admet_funnel.png",
        "그림 7. ADMET 항목별 탈락 수와 문턱값 민감도 (원본: experiment/06_figures/fig9_admet_funnel.png)")
 table_rows([
@@ -650,8 +650,7 @@ para(
     "상위 30개를 고른 것이 아니다(04_admet.md §6 ⚠)."
 )
 para(
-    "문턱값 민감도를 함께 보고한 결과는 기대와 반대로 나왔다. "
-    "백분위 80/90/95에서 통과가 2/30/56으로 15배까지 변한다. "
+    "문턱값 민감도는 기대와 반대로 나왔다. 통과 수가 15배까지 변한다. "
     "견고하다는 증거가 아니라 민감하다는 증거다(04_admet.md §6 ⚠). "
 )
 table_rows([
@@ -666,6 +665,8 @@ para(
     "(04_admet.md §3-3). "
 )
 para(
+    "개별 항목 탈락 수를 더하면 78이지만 실제 탈락 분자는 70개다. 6개 분자가 2~3개 "
+    "항목을 동시에 위반해 중복으로 세어졌다(2개 위반 4개, 3개 위반 2개). "
     "실질적으로 DILI 단일 지표가 깔때기를 지배했다(탈락 70개 중 58개). "
     "원인은 추정만 가능해 확인하지 않았으므로 원인으로 단정하지 않는다(04_admet.md §6 ⚠)."
 )
@@ -711,7 +712,8 @@ para(
     "둘째, 6단계로 REINVENT prior sampling을 돌려 집합 밖에 분자를 만들었다. "
     "REINVENT는 SMILES를 token 열로 보고 다음 token을 예측하는 LSTM이라 "
     "학습 분포에서 새 SMILES를 만들어 낸다. "
-    "이로써 분자 표현 계열이 지문·트랜스포머·그래프·LSTM 4계열로 늘어난다 "
+    "이로써 쓰인 분자 표현 계열은 지문·트랜스포머·그래프·LSTM 4계열이 된다. 다만 "
+    "LSTM은 생성에 쓴 것이고 5장의 활성 예측 모델 비교 3계열에는 들어가지 않는다 "
     "(06_reinvent.md §1)."
 )
 table_rows([
@@ -739,7 +741,8 @@ para(
     "중복은 canonical SMILES 정확 일치로만 제거, 필터와 ML은 1·2단계 코드를 "
     "기준 변경 없이 그대로 사용, 도킹 후보 50개(996개가 19~22시간이므로 50개는 약 1시간). "
     "142만 라이브러리와 242개(2.46%)가 정확히 일치했고 정확 일치는 제거했지만 "
-    "유사 구조까지 걸러지지는 않는다(06_reinvent.md §5)."
+    "유사 구조까지 걸러지지는 않는다(06_reinvent.md §5). 도킹에 넣은 50개 중 48개에서 "
+    "점수가 나왔다. G010과 G037은 4단계와 같은 설정에서 실패했다."
 )
 table_rows([
     ["vina_top (낮을수록 선호)", "ChEMBL 995", "생성 48"],
@@ -762,7 +765,7 @@ bullet("재현성 장치:")
 bullet("난수 시드: ETKDGv3 randomSeed=42, RF random_state=42, GNINA seed 1, REINVENT sampling seed 20261117.")
 bullet("Scaffold split·누출 방지: 같은 골격이 두 split에 걸치지 않는다(교집합 전부 0). val·test는 전부 단일 분자 골격이므로 test의 모든 분자는 처음 보는 골격이다. Scaler는 train에서만 fit했다.")
 bullet("스크립트·결과 파일 경로 명시: scripts/01_fetch_chembl_cdk2.py, scripts/08_ml_screen.py, scripts/13_admet.py, experiment/00_counts.csv, experiment/11_docking/11_docking_results.csv, experiment/13_admet/13_final_candidates.csv. 도킹 입력 SDF를 저장소에 커밋해 고정했다.")
-bullet("검증 우선: 생성 분자 도킹 비교 전 조건 검증을 먼저 했다(scripts/18_compare_generated_docking.py — num_modes 두 집합 모두 9, dock_id 충돌 0건, G001~G050 전부 존재, 어긋나면 종료 코드 1로 중단). Spearman 직접 구현 교차 검증: scipy 없이 직접 구현한 Vina vs CNNaffinity ρ=−0.386이 Colab 노트북이 독립적으로 계산한 값과 일치했다.")
+bullet("검증 우선: 생성 분자 도킹 비교 전 조건 검증을 먼저 했다(scripts/18_compare_generated_docking.py — num_modes 두 집합 모두 9, dock_id 충돌 0건, G001~G050 전부 존재, 어긋나면 종료 코드 1로 중단). Spearman 직접 구현 교차 검증: scipy 없이 직접 구현한 Vina vs CNNaffinity ρ가 Colab 노트북이 독립적으로 계산한 값과 일치했다. 이 교차 검증에 쓴 값은 생성 분자 48개 기준 −0.386이고, 8장의 −0.431은 4단계 도킹 995개 기준이다. 서로 다른 집합이다.")
 
 set_section("참고문헌")
 heading("11. 참고문헌", 1)
