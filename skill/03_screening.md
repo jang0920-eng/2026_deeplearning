@@ -30,6 +30,22 @@ ChEMBL 전체 화합물에서 도킹할 1,000개를 추리는 과정이다.
 입력 `chembl_37_chemreps.txt.gz` 2,897,819개 → 통과 **1,423,957개** (49.1%).
 염·혼합물은 탈락시키지 않고 가장 큰 조각만 남겨 계속 평가했다.
 
+**2,897,819 는 ChEMBL 37 전체 2,921,148개 중 구조(mol file)가 있는 것이다** (12/21 확인).
+공식 릴리스 노트의 문구가 그대로 이렇다.
+
+```
+2,921,148 compounds (of which 2,897,819 have mol files)
+3,824,604 compound records (non-unique compounds)
+```
+
+출처: `https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/chembl_37_release_notes.txt`
+(2026-12-21 확인, HTTP 200. 원문 보관: `experiment/00_target_evidence/chembl_37_release_notes_excerpt.txt`)
+
+차이 **23,329개는 구조가 없어** SMILES·지문·도킹 어느 것도 만들 수 없다. 구조 기반
+파이프라인의 출발 수로는 2,897,819 가 맞다. 과제 안내가 제시한 규모(2,921,148)와
+다른 수가 아니라 **같은 배포본의 다른 집계**다. 보고서 1장과 표 1 에 이 관계를 적는다.
+`compound records` 3,824,604 와 혼동하지 않는다 — 그것은 중복을 포함한 레코드 수다.
+
 | 탈락 사유 | 제거 수 | 기준 |
 |---|---|---|
 | SMILES 파싱 실패 | 15 | 구조를 읽을 수 없음 |

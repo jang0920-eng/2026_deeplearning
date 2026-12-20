@@ -1637,3 +1637,31 @@ e-Class 에 제출했다. 제출물 3개.
 제출물도 교체했다. 바탕화면 `20251281_장다예_deeplearning.docx/.pdf` 를 새 생성본으로
 바꿨고, 12/15 제출본은 `report_archive/final_19p_20261215_submitted.docx` 에 보관했다.
 **e-Class 업로드는 사용자가 직접 한다.**
+
+**ChEMBL 2,921,148 의 정체를 확인했다 (12/21)**
+
+과제 안내의 2,921,148 과 보고서의 2,897,819 는 **다른 수가 아니라 같은 ChEMBL 37 의
+다른 집계**였다. 공식 릴리스 노트가 한 줄로 이렇게 적는다.
+
+```
+2,921,148 compounds (of which 2,897,819 have mol files)
+3,824,604 compound records (non-unique compounds)
+```
+
+출처: `ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/chembl_37_release_notes.txt`
+(2026-12-21, HTTP 200). 원문 발췌를 `experiment/00_target_evidence/chembl_37_release_notes_excerpt.txt`
+에 보관했다.
+
+차이 23,329개는 **구조(mol file)가 없다.** SMILES 가 없으니 Morgan 지문도 3D 구조도
+만들 수 없어 구조 기반 스크리닝의 대상이 아니다. 출발 수로는 2,897,819 가 맞다.
+
+반영한 곳. 수를 바꾼 것이 아니라 두 수의 관계를 적은 것이다.
+
+- 1장 첫 등장을 "ChEMBL 37의 구조 보유 분자 2,897,819개(전체 2,921,148개 중)"로
+- 표 1 의 1단계 비고에 "구조 없는 23,329개 제외"
+- `03_screening.md` §1단계에 릴리스 노트 원문과 해석
+- `05_report_prompt.md` 의 "차이의 원인을 추정해서 쓰지 않는다"를 확정 사실로 교체.
+  `compound records` 3,824,604 와 섞지 말 것도 적었다
+
+재생성 후 **19장 유지**, 표 24, 그림 9, 본문 9,671 / 11,250자, 검증 종료 코드 0.
+제출본도 교체했다.
