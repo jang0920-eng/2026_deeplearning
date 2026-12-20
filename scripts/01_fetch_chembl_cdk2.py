@@ -100,7 +100,7 @@ def main():
     print(f"  {msg}")
     log.append(msg)
 
-    # 활성/비활성 라벨 — 분류 모델용 (pActivity 6.0 = 1 uM 기준)
+    # 활성/비활성 라벨 — 분류 모델용 (pActivity 6.0 = 1 uM 기준, IC50/Ki/Kd 공통)
     agg["label"] = (agg["pActivity"] >= 6.0).astype(int)
     n_act = int(agg["label"].sum())
 
@@ -110,7 +110,7 @@ def main():
     summary = [
         "",
         f"최종 분자 수: {len(agg)}",
-        f"  활성 (pActivity >= 6.0, IC50 <= 1 uM): {n_act}",
+        f"  활성 (pActivity >= 6.0, 1 uM 이하): {n_act}",
         f"  비활성: {len(agg) - n_act}",
         f"pActivity 범위: {agg['pActivity'].min():.2f} ~ {agg['pActivity'].max():.2f}",
         f"pActivity 중앙값: {agg['pActivity'].median():.2f}",

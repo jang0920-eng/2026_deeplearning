@@ -358,7 +358,7 @@ para(
     "ChEMBL에서 CDK2(CHEMBL301)의 IC50/Ki/Kd 5,367건을 수집해 정제했다. "
     "부등호 데이터 1,727건(32%)은 정확한 수치가 아니어서 회귀 학습에서 제외했고, "
     "동일 분자는 pActivity 로그 공간 중앙값으로 통합했다(01_data.md). "
-    "분류 라벨은 pActivity 6.0(IC50 1 μM)을 경계로 나눴다. 6.0 이상이 활성(label=1), "
+    "분류 라벨은 pActivity 6.0(1 μM에 해당)을 경계로 나눴다. 6.0 이상이 활성(label=1), "
     "미만이 비활성(label=0)이다(scripts/04_scaffold_split.py ACTIVITY_CUTOFF)."
 )
 table_rows([
