@@ -24,6 +24,10 @@ import sys
 
 from docx import Document
 
+# Windows 콘솔(cp949)에서 한글이 깨지는 것을 막는다. 판정 표를 읽어야 하는 스크립트다
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'report', 'final.docx')
 

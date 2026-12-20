@@ -1703,3 +1703,50 @@ e-Class 에 제출했다. 제출물 3개.
   (`docs/REPRODUCTION_TEST.md` 에 후보 ID 대조표가 있어 읽히면 무효다)
 - 프롬프트는 `docs/REPRODUCTION_TEST.md` §2 를 그대로 쓴다
 - 끝난 뒤 **보고서 내용보다 장소부터** 본다. 1차 시도가 절대경로 사용으로 무효가 됐다
+
+### 같은 날 — 재현 시험 2차는 무효, 원인은 콘솔 인코딩이었다
+
+**무효 사유: Solar 가 정답지(`report_ref/final.docx`)를 열었다.** 판정 기준에 "기존
+`final.docx` 를 열어 베끼면 실패"가 결과 보기 전에 적혀 있다. 수치가 맞아도 스스로
+낸 것인지 증명할 수 없다. clone 에 남은 디버그 스크립트 56개가 전부 `report_ref` 를
+열고 있었다 (`print_t22.py` `out_header_cmp.py` `hexcheck.py` 등).
+
+**무엇에 세션을 썼나.** 표 23 헤더 한 칸(`vina_top (낮을수록 선호)`)이 콘솔에
+`낮을...` 로 찍히는 것을 **데이터 문제로 보고** unicode_escape → NFKD 정규화
+→ hex 덤프까지 파고들었다. `repro_test/report/` 는 끝까지 비어 있었다. 보고서를 한
+글자도 쓰지 않고 크레딧의 절반을 썼다.
+
+**원본 폴더는 안전했다.** `git status` 깨끗, `report/final.docx` 수정 시각 그대로.
+12/15 에 넣은 **[작업 폴더]** 절이 이번에는 제 역할을 했다.
+
+**실측으로 확인한 것 — 보고서는 정상이다.**
+
+`PYTHONIOENCODING=cp949`(한국어 Windows 기본값)로 강제해 생성 스크립트를 돌렸다.
+
+| 확인 | 결과 |
+|---|---|
+| 종료 코드 | **0** — 죽지 않는다 |
+| `final.docx` 생성 | **됨** |
+| docx 안의 한글 | **멀쩡하다** — 표 23 헤더가 `vina_top (낮을수록 선호)` 로 읽힌다 |
+| 화면 진행 메시지 | 깨진다 |
+
+`python-docx` 는 XML 을 UTF-8 로 쓰므로 **콘솔 인코딩과 docx 내용은 무관하다.**
+
+**고친 것.** `00_verify_counts.py` 는 이미 stdout 을 utf-8 로 고정하고 있었는데
+**정작 교수님이 돌릴 `generate_final_report.py` 에는 없었다.** 12/21 에 쓴
+`verify_report.py` 도 빠뜨렸다. 둘 다 넣었다.
+
+```python
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+```
+
+화면 출력만 바뀌고 보고서 내용은 한 글자도 바뀌지 않는다. 재생성 후 **19장 유지**,
+현재 커밋 기준으로 새로 clone 해 만든 것과 **텍스트 완전 동일**(단락+셀 813).
+
+**교훈.** 깨진 출력은 그 자체로 결함처럼 보인다. 재현하는 쪽이 사람이든 모델이든
+거기서 시간을 쓴다. **재현 경로의 스크립트는 전부 stdout 을 고정한다.**
+
+**정리.** `repro_test`·`repro_test_old` 와 Solar 의 디버그 파일 56개를 지웠다.
+바탕화면 제출용 복사본도 지웠다 — 제출은 `report/final.pdf` 에서 바로 한다
+(항상 생성 스크립트가 쓰는 자리라 구버전이 될 일이 없다).

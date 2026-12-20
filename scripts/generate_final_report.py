@@ -13,6 +13,15 @@ skill/05_report_prompt.md:
 """
 import os, sys, csv, io, json
 
+# Windows 콘솔(cp949)에서 한글 진행 메시지가 깨져 보이는 것을 막는다 (12/21 추가).
+# 깨져도 docx 내용은 멀쩡하다 — python-docx 는 XML 을 UTF-8 로 쓰므로 콘솔과 무관하다.
+# 그래도 고치는 이유: 재현하는 사람이 깨진 화면을 보고 "안 돌아간다"고 읽는다.
+# 12/21 재현 시험에서 실제로 그런 일이 있었다. 출력이 깨진 것을 데이터 문제로 보고
+# 표 23 헤더를 hex 로 덤프하며 파고들다 세션을 다 썼다. 보고서는 정상이었다.
+# cp949 로 강제해 실측한 결과: 종료 코드 0, docx 정상 생성, 화면만 깨짐.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COUNTS = os.path.join(ROOT, "experiment", "00_counts.csv")
 
