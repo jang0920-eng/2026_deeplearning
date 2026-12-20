@@ -1623,3 +1623,17 @@ e-Class 에 제출했다. 제출물 3개.
 
 ⚠ **제출은 12/15 에 끝났고 마감은 12/21 09:00 이다.** 재제출 여부와 GitHub push 는
 사용자가 정한다. 이 세션은 로컬 파일만 고쳤다.
+
+**재현 시험 (12/21)**
+
+새 폴더에 GitHub 에서 clone 해 `00_verify_counts.py` → `generate_final_report.py` →
+`verify_report.py` 를 순서대로 돌렸다.
+
+- 검산 21개 항목 전부 원본과 일치
+- 생성 게이트 통과 (본문 9,647 / 11,250자, 표 24 / 24, 그림 9 / 9)
+- 고친 `verify_report.py` 종료 코드 0
+- **제출본과 텍스트 완전 동일** (단락+셀 813개)
+
+제출물도 교체했다. 바탕화면 `20251281_장다예_deeplearning.docx/.pdf` 를 새 생성본으로
+바꿨고, 12/15 제출본은 `report_archive/final_19p_20261215_submitted.docx` 에 보관했다.
+**e-Class 업로드는 사용자가 직접 한다.**
