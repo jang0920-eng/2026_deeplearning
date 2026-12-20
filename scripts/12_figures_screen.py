@@ -64,7 +64,7 @@ def load_style():
 
 # ---- 그림 3: 깔때기 ----------------------------------------------------------
 
-def fig_funnel(S, stats08, stats09, stats10, outpath):
+def fig_funnel(S, stats08, stats09, stats10, outpath, stats11=None, stats13=None):
     """단계별 분자 수. 2,897,819 → 996 은 네 자리 수 범위이므로 로그 축으로 그린다.
 
     ⚠ 3단계에서 1,000개를 뽑았지만 도킹 입력은 996개다. 3D 구조 생성에서 4개가
@@ -79,13 +79,23 @@ def fig_funnel(S, stats08, stats09, stats10, outpath):
     ]
     if stats10:
         done.append(("리간드 3D 구조 생성", stats10["prepared"]))
-    planned = [("4단계 GNINA 도킹", 100), ("5단계 ADMET", 20)]
+
+    # ⚠ 12/21 — 여기에 [("4단계 GNINA 도킹", 100), ("5단계 ADMET", 20)] 이 (예정) 으로
+    # 빗금 막대로 남아 있었다. 도킹을 돌리기 전에 넣어 둔 자리표시자인데 돌린 뒤에
+    # 고치지 않았다. 보고서 5쪽 그림 1 이 본문 표 1·8·19 와 모순됐고, 도킹과 ADMET 을
+    # 아직 안 한 것처럼 보였다. 이제 실제 결과 파일에서 읽는다. 하드코딩하지 않는다.
+    if stats11:
+        done.append(("4단계 GNINA 도킹", stats11["docked"]))
+        done.append(("도킹 상위 100 (ADMET 입력)", stats11["top_for_admet"]))
+    if stats13:
+        done.append(("5단계 ADMET 통과", stats13["n_final"]))
+    planned = []
 
     labels = [d[0] for d in done + planned]
     vals = [d[1] for d in done + planned]
     y = np.arange(len(vals))[::-1]
 
-    fig, ax = plt.subplots(figsize=(6.4, 3.4))
+    fig, ax = plt.subplots(figsize=(6.4, 4.1))  # 막대 7 -> 9 (4·5단계 실측 추가, 12/21)
     ax.set_xscale("log")
     ax.grid(axis="x", zorder=0)
     ax.set_axisbelow(True)
@@ -102,6 +112,12 @@ def fig_funnel(S, stats08, stats09, stats10, outpath):
         elif stats10 and labels[i] == "리간드 3D 구조 생성":
             # 1,000 과 996 은 로그 축에서 길이가 같아 보인다. 숫자로만 읽히므로 적는다.
             note = f"  (1,000개 중 {stats10['input'] - stats10['prepared']}개 생성 실패)"
+        elif stats11 and labels[i] == "4단계 GNINA 도킹":
+            # 996 과 995 도 로그 축에서 구분되지 않는다. 입력과 성공을 구분해 적는다.
+            note = f"  ({stats11['input']}개 입력 중 {stats11['input'] - stats11['docked']}개 실패)"
+        elif stats13 and labels[i] == "5단계 ADMET 통과":
+            # 상위 30개를 고른 것이 아니라는 것이 이 그림에서도 드러나야 한다.
+            note = "  (하드 필터 통과 전부)"
         ax.text(v * 1.35, yy, f"{v:,}{note}",
                 va="center", ha="left", fontsize=8.5,
                 color=S.MUTED if is_planned else S.INK)
@@ -307,7 +323,25 @@ def main():
                   outdir / "fig5_diversity.png")
     p10 = Path("experiment/10_ligands/10_ligand_prep_stats.json")
     stats10 = json.loads(p10.read_text(encoding="utf-8")) if p10.exists() else None
-    fig_funnel(S, stats08, stats09, stats10, outdir / "fig6_pipeline_funnel.png")
+
+    # 4·5단계는 결과 CSV·JSON 에서 직접 센다. 수를 코드에 적지 않는다 (12/21).
+    stats11 = None
+    p11 = Path("experiment/11_docking/11_docking_results.csv")
+    p11top = Path("experiment/11_docking/11_top_for_admet.csv")
+    if p11.exists() and p11top.exists():
+        d11 = pd.read_csv(p11)
+        stats11 = {
+            "input": len(d11),
+            "docked": int(d11["vina_top"].notna().sum()),
+            "top_for_admet": len(pd.read_csv(p11top)),
+        }
+    stats13 = None
+    p13 = Path("experiment/13_admet/13_admet_stats.json")
+    if p13.exists():
+        stats13 = json.loads(p13.read_text(encoding="utf-8"))
+
+    fig_funnel(S, stats08, stats09, stats10, outdir / "fig6_pipeline_funnel.png",
+               stats11=stats11, stats13=stats13)
 
 
 if __name__ == "__main__":

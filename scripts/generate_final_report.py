@@ -712,8 +712,8 @@ para(
     "둘째, 6단계로 REINVENT prior sampling을 돌려 집합 밖에 분자를 만들었다. "
     "REINVENT는 SMILES를 token 열로 보고 다음 token을 예측하는 LSTM이라 "
     "학습 분포에서 새 SMILES를 만들어 낸다. "
-    "이로써 쓰인 분자 표현 계열은 지문·트랜스포머·그래프·LSTM 4계열이 된다. 다만 "
-    "LSTM은 생성에 쓴 것이고 5장의 활성 예측 모델 비교 3계열에는 들어가지 않는다 "
+    "활성 예측 비교는 지문·트랜스포머·그래프 3계열이고(5장), REINVENT는 거기 "
+    "들어가지 않는 LSTM 기반 생성 모델이다. 쓰인 표현 계열은 모두 넷이 된다 "
     "(06_reinvent.md §1)."
 )
 table_rows([
@@ -770,17 +770,23 @@ bullet("검증 우선: 생성 분자 도킹 비교 전 조건 검증을 먼저 �
 set_section("참고문헌")
 heading("11. 참고문헌", 1)
 para(
-    "아래 문헌은 skill/01_data.md와 04_admet.md에 적힌 것만 인용한다."
+    "실제로 쓴 도구·데이터베이스의 원 논문만 싣는다(01_data.md §도구·DB 원 논문)."
 )
 table_rows([
-    ["#", "문헌", "출처"],
-    ["1", "Seriak D, Kim JY, Shapiro GI, Giordano A. Next-generation CDK inhibitors in HR+/HER2− breast cancer. J Clin Invest. 2026;136(20):e207631. doi:10.1172/JCI207631", "skill/01_data.md"],
-    ["2", "Swanson K, et al. ADMET-AI: A machine learning ADMET platform for evaluation of large-scale chemical libraries. Bioinformatics. 2024. doi:10.1093/bioinformatics/btae416", "skill/04_admet.md"],
-], title="표 24. 참고문헌")
+    ["#", "문헌", "쓰인 곳"],
+    ["1", "Seriak D, Kim JY, Shapiro GI, Giordano A. Next-generation CDK inhibitors in HR+/HER2− breast cancer. J Clin Invest. 2026;136(20):e207631. doi:10.1172/JCI207631", "2장 질환·타겟"],
+    ["2", "Zdrazil B, et al. The ChEMBL Database in 2023: a drug discovery platform spanning multiple bioactivity data types and time periods. Nucleic Acids Res. 2024;52(D1):D1180–D1192. doi:10.1093/nar/gkad1004", "3장 데이터, 1단계"],
+    ["3", "Schonbrunn E, et al. Development of highly potent and selective diaminothiazole inhibitors of cyclin-dependent kinases. J Med Chem. 2013;56:3768–3782. doi:10.1021/jm301234k", "2장 3RPR 구조"],
+    ["4", "Ahmad W, Simon E, Chithrananda S, Grand G, Ramsundar B. ChemBERTa-2: Towards Chemical Foundation Models. arXiv:2209.01712. doi:10.48550/arXiv.2209.01712", "5장 트랜스포머"],
+    ["5", "Heid E, et al. Chemprop: A Machine Learning Package for Chemical Property Prediction. J Chem Inf Model. 2024;64(1):9–17. doi:10.1021/acs.jcim.3c01250", "5장 D-MPNN"],
+    ["6", "McNutt AT, Li Y, Meli R, Aggarwal R, Koes DR. GNINA 1.3: the next increment in molecular docking with deep learning. J Cheminform. 2025;17:28. doi:10.1186/s13321-025-00973-x", "6장 도킹 (v1.3.3)"],
+    ["7", "Swanson K, et al. ADMET-AI: A machine learning ADMET platform for evaluation of large-scale chemical libraries. Bioinformatics. 2024. doi:10.1093/bioinformatics/btae416", "8장 ADMET"],
+    ["8", "Loeffler HH, He J, Tibo A, Janet JP, Voronov A, Mervin LH, Engkvist O. Reinvent 4: Modern AI–driven generative molecule design. J Cheminform. 2024;16:20. doi:10.1186/s13321-024-00812-5", "9장 생성"],
+], title="표 24. 참고문헌 (DOI 확인 2026-12-21)")
 para(
-    "그 외 단백질·화합물 출처는 01_data.md §근거 URL의 URL을 직접 열어 확인할 수 있다 "
-    "(Open Targets, UniProt, RCSB PDB, ChEMBL, clinicaltrials.gov). "
-    "REINVENT prior는 Zenodo 10.5281/zenodo.15641297이다(06_reinvent.md)."
+    "논문이 없는 출처는 다음과 같다. RDKit은 공식 문서 rdkit.org(1·3단계), REINVENT prior "
+    "가중치는 Zenodo 10.5281/zenodo.15641297, ChEMBL 37 배포본은 릴리스 노트다. "
+    "단백질·화합물 출처 URL은 표 3에 있다."
 )
 
 # ===== 분량 점검 =====

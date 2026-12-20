@@ -216,3 +216,32 @@ center_z = -47.95  size_z = 16.5
 - 데이터 정제 단계별 제거 건수는 깔때기(funnel) 시각화의 1단계 자료로 사용한다.
 - 세 지표 통합에 따른 오차 가능성은 한계로 명시한다.
 - 5L2W의 dinaciclib은 임상 화합물이므로 최종 후보와의 비교 대상으로 활용한다.
+
+## 도구·데이터베이스 원 논문 (12/21 확인)
+
+보고서 11장 참고문헌에 싣는다. **전부 2026-12-21 에 1차 출처에서 DOI·권호·연도를
+확인했다.** 기억으로 적은 것은 하나도 없다. 확인되지 않은 문헌은 싣지 않는다.
+
+| # | 도구·DB | 문헌 | DOI | 쓰인 곳 |
+|---|---|---|---|---|
+| 1 | ChEMBL | Zdrazil B, et al. The ChEMBL Database in 2023: a drug discovery platform spanning multiple bioactivity data types and time periods. Nucleic Acids Res. 2024;52(D1):D1180–D1192 | `10.1093/nar/gkad1004` | 3장 데이터, 1단계 라이브러리 |
+| 2 | GNINA | McNutt AT, Li Y, Meli R, Aggarwal R, Koes DR. GNINA 1.3: the next increment in molecular docking with deep learning. J Cheminform. 2025;17:28 | `10.1186/s13321-025-00973-x` | 6장 도킹 (쓴 버전 v1.3.3) |
+| 3 | Chemprop | Heid E, et al. Chemprop: A Machine Learning Package for Chemical Property Prediction. J Chem Inf Model. 2024;64(1):9–17 | `10.1021/acs.jcim.3c01250` | 5장 D-MPNN |
+| 4 | ChemBERTa-2 | Ahmad W, Simon E, Chithrananda S, Grand G, Ramsundar B. ChemBERTa-2: Towards Chemical Foundation Models. arXiv:2209.01712 | `10.48550/arXiv.2209.01712` | 5장 트랜스포머 2종 |
+| 5 | REINVENT 4 | Loeffler HH, He J, Tibo A, Janet JP, Voronov A, Mervin LH, Engkvist O. Reinvent 4: Modern AI–driven generative molecule design. J Cheminform. 2024;16:20 | `10.1186/s13321-024-00812-5` | 9장 생성 |
+| 6 | PDB 3RPR 구조 | Schonbrunn E, et al. Development of highly potent and selective diaminothiazole inhibitors of cyclin-dependent kinases. J Med Chem. 2013;56:3768–3782 | `10.1021/jm301234k` | 2장 구조 선정 |
+| 7 | ADMET-AI | Swanson K, et al. ADMET-AI: A machine learning ADMET platform for evaluation of large-scale chemical libraries. Bioinformatics. 2024 | `10.1093/bioinformatics/btae416` | 8장 ADMET |
+
+**논문이 없는 것은 공식 문서로 구분해 적는다.** 섞지 않는다.
+
+| 도구 | 출처 | 쓰인 곳 |
+|---|---|---|
+| RDKit | 공식 문서 `https://www.rdkit.org` (원 논문 없음) | 1·3단계 |
+| REINVENT prior 가중치 | Zenodo `10.5281/zenodo.15641297` (데이터셋 DOI) | 9장 |
+| ChEMBL 37 배포본 | 릴리스 노트 `experiment/00_target_evidence/chembl_37_release_notes_excerpt.txt` | 1장·4장 |
+
+⚠ **3RPR 의 1차 문헌은 2013 년 J Med Chem 이다.** 구조 자체는 2011-04-27 기탁,
+2012-10-31 공개이므로 **기탁 연도를 문헌 연도로 적지 않는다.**
+
+⚠ **GNINA 는 1.3 논문을 인용하고 쓴 버전은 v1.3.3 이라고 함께 적는다.**
+논문 버전과 실행 버전이 다르다는 것을 숨기지 않는다.
