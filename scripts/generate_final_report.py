@@ -253,7 +253,7 @@ def figure(path, cap):
         return
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.add_run().add_picture(os.path.join(FIGDIR, path), width=Inches(5.0))  # 6.0 -> 5.6 -> 5.2 -> 5.0: 쪽수가 늘 때 본문보다 그림 폭을 먼저 줄인다 (12/21)
+    p.add_run().add_picture(os.path.join(FIGDIR, path), width=Inches(4.7))  # 6.0 -> 5.6 -> 5.2 -> 5.0: 쪽수가 늘 때 본문보다 그림 폭을 먼저 줄인다 (12/21)
     cap_p = doc.add_paragraph()
     r = cap_p.add_run(cap)
     r.italic = True
@@ -357,7 +357,9 @@ heading("3. 데이터", 1)
 para(
     "ChEMBL에서 CDK2(CHEMBL301)의 IC50/Ki/Kd 5,367건을 수집해 정제했다. "
     "부등호 데이터 1,727건(32%)은 정확한 수치가 아니어서 회귀 학습에서 제외했고, "
-    "동일 분자는 pActivity 로그 공간 중앙값으로 통합했다(01_data.md)."
+    "동일 분자는 pActivity 로그 공간 중앙값으로 통합했다(01_data.md). "
+    "분류 라벨은 pActivity 6.0(IC50 1 μM)을 경계로 나눴다. 6.0 이상이 활성(label=1), "
+    "미만이 비활성(label=0)이다(scripts/04_scaffold_split.py ACTIVITY_CUTOFF)."
 )
 table_rows([
     ["정제 단계", "제거", "잔여"],
@@ -427,7 +429,7 @@ para(
     "(03_screening.md §2단계)."
 )
 figure("fig2_model_comparison.png",
-       "그림 2. 4계열 PR 곡선과 7개 조합 지표·EF 천장 (원본: experiment/06_figures/fig2_model_comparison.png)")
+       "그림 2. 3계열 대표 모델 4종의 PR 곡선과 7개 조합의 지표·EF 천장 (원본: experiment/06_figures/fig2_model_comparison.png)")
 table_rows([
     ["모델", "계열", "PR-AUC", "ROC-AUC", "precision", "recall"],
     ["Morgan + RF", "지문", "0.8807", "0.8231", "0.7403", "0.8428"],
@@ -650,15 +652,15 @@ para(
     "상위 30개를 고른 것이 아니다(04_admet.md §6 ⚠)."
 )
 para(
-    "문턱값 민감도는 기대와 반대로 나왔다. 통과 수가 15배까지 변한다. "
+    "문턱값 민감도는 기대와 반대로 나왔다. 문턱을 80에서 95로 옮기면 통과가 28배 늘어난다. "
     "견고하다는 증거가 아니라 민감하다는 증거다(04_admet.md §6 ⚠). "
 )
 table_rows([
-    ["백분위 기준", "통과 개수"],
-    ["> 80 탈락", "2"],
-    ["> 90 탈락 (채택)", "30"],
-    ["> 95 탈락", "56"],
-], title="표 20. 문턱값 민감도 (experiment/13_admet/13_admet_stats.json)")
+    ["탈락 문턱값", "통과 분자 수"],
+    ["백분위 > 80 이면 탈락", "2"],
+    ["백분위 > 90 이면 탈락 (채택)", "30"],
+    ["백분위 > 95 이면 탈락", "56"],
+], title="표 20. 탈락 문턱값에 따른 통과 분자 수 (experiment/13_admet/13_admet_stats.json)")
 para(
     "도킹 순위를 그대로 썼고 ADMET 지표에 가중치를 주어 섞지 않았다. "
     "가중치를 정할 근거가 없고 결과를 본 뒤에 고르면 원하는 분자가 올라오도록 맞춘 셈이 된다 "
@@ -764,6 +766,7 @@ bullet("최종 후보 30개는 계산 예측 기준 우선순위이며 실험적
 bullet("재현성 장치:")
 bullet("난수 시드: ETKDGv3 randomSeed=42, RF random_state=42, GNINA seed 1, REINVENT sampling seed 20261117.")
 bullet("Scaffold split·누출 방지: 같은 골격이 두 split에 걸치지 않는다(교집합 전부 0). val·test는 전부 단일 분자 골격이므로 test의 모든 분자는 처음 보는 골격이다. Scaler는 train에서만 fit했다.")
+bullet("보고서 생성 경로: 본문의 근거와 수치는 skill/00_log.md~06_reinvent.md에 있고, 문체·분량 규칙은 skill/05_report_prompt.md에 있다. OpenCode에서 Solar Pro 4가 skill/screening-report/SKILL.md를 수행해 보고서를 만든다(opencode.json의 skills.paths). 문체가 어색하면 원고를 고치지 않고 05_report_prompt.md를 고쳐 다시 생성한다. 생성은 scripts/generate_final_report.py가 하며, 검산이 어긋나거나 섹션이 분량 상한을 넘기면 저장하지 않고 종료한다.")
 bullet("스크립트·결과 파일 경로 명시: scripts/01_fetch_chembl_cdk2.py, scripts/08_ml_screen.py, scripts/13_admet.py, experiment/00_counts.csv, experiment/11_docking/11_docking_results.csv, experiment/13_admet/13_final_candidates.csv. 도킹 입력 SDF를 저장소에 커밋해 고정했다.")
 bullet("검증 우선: 생성 분자 도킹 비교 전 조건 검증을 먼저 했다(scripts/18_compare_generated_docking.py — num_modes 두 집합 모두 9, dock_id 충돌 0건, G001~G050 전부 존재, 어긋나면 종료 코드 1로 중단). Spearman 직접 구현 교차 검증: scipy 없이 직접 구현한 Vina vs CNNaffinity ρ가 Colab 노트북이 독립적으로 계산한 값과 일치했다. 이 교차 검증에 쓴 값은 생성 분자 48개 기준 −0.386이고, 8장의 −0.431은 4단계 도킹 995개 기준이다. 서로 다른 집합이다.")
 
